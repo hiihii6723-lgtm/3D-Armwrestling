@@ -1,0 +1,89 @@
+name: CI — Syntax & Inline Script Check
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    name: Validate JSON, JS & HTML inline scripts
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Check JSON, JS, and inline <script> syntax in HTML files
+        run: |
+          node <<'EOF'
+          const fs = require('fs');
+          const path = require('path');
+          const vm = require('vm');
+
+          const SKIP_DIRS = new Set(['.git', 'node_modules', '_site']);
+          let checkedJson = 0, checkedJs = 0, checkedHtml = 0, checkedScripts = 0;
+          const failures = [];
+
+          function walk(dir) {
+            for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+              if (SKIP_DIRS.has(entry.name)) continue;
+              const full = path.join(dir, entry.name);
+              if (entry.isDirectory()) {
+                walk(full);
+                continue;
+              }
+              const ext = path.extname(entry.name).toLowerCase();
+              if (ext === '.json') {
+                checkedJson++;
+                try {
+                  JSON.parse(fs.readFileSync(full, 'utf8'));
+                  console.log(`OK JSON: ${full}`);
+                } catch (err) {
+                  failures.push(`JSON syntax error in ${full}: ${err.message}`);
+                }
+              } else if (ext === '.js' || ext === '.mjs' || ext === '.cjs') {
+                checkedJs++;
+                try {
+                  new vm.Script(fs.readFileSync(full, 'utf8'), { filename: full });
+                  console.log(`OK JS: ${full}`);
+                } catch (err) {
+                  failures.push(`JS syntax error in ${full}: ${err.message}`);
+                }
+              } else if (ext === '.html' || ext === '.htm') {
+                checkedHtml++;
+                const html = fs.readFileSync(full, 'utf8');
+                const re = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
+                let match, idx = 0;
+                while ((match = re.exec(html)) !== null) {
+                  const attrs = match[1] || '';
+                  const code = match[2] || '';
+                  if (/\bsrc\s*=/.test(attrs)) continue;
+                  const typeMatch = attrs.match(/\btype\s*=\s*["']?([^"'\s>]+)/i);
+                  if (typeMatch && !/^(text\/javascript|application\/javascript|module)$/i.test(typeMatch[1])) continue;
+                  idx++;
+                  checkedScripts++;
+                  try {
+                    new vm.Script(code, { filename: `${full}#script-${idx}` });
+                  } catch (err) {
+                    failures.push(`Inline <script> #${idx} syntax error in ${full}: ${err.message}`);
+                  }
+                }
+                console.log(`OK HTML: ${full} (${idx} inline scripts)`);
+              }
+            }
+          }
+
+          walk('.');
+          console.log(`Summary: ${checkedJson} JSON, ${checkedJs} JS, ${checkedHtml} HTML (${checkedScripts} inline scripts)`);
+          if (failures.length) {
+            for (const f of failures) console.error('FAIL:', f);
+            process.exit(1);
+          }
+          EOF

@@ -1,0 +1,62 @@
+name: Deploy Static Site to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    name: Build & Deploy GitHub Pages
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Stage static site into _site
+        run: |
+          rm -rf _site
+          mkdir -p _site
+          # Copy static web files (excluding repo metadata & workflows)
+          for item in *; do
+            case "$item" in
+              _site|AGENTS.md|README.md) continue ;;
+              *) cp -r "$item" _site/ ;;
+            esac
+          done
+          touch _site/.nojekyll
+          # Auto-create redirect index.html -> GRIP_V6.0.html if index.html is missing
+          if [ ! -f _site/index.html ] && [ -f _site/GRIP_V6.0.html ]; then
+            printf '%s\n' \
+              '<!doctype html>' \
+              '<html lang="vi">' \
+              '<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GRIP V6.0 — 3D Arm Wrestling</title><meta http-equiv="refresh" content="0; url=GRIP_V6.0.html"></head>' \
+              '<body><p>Redirecting to <a href="GRIP_V6.0.html">GRIP_V6.0.html</a>…</p><script>location.replace("GRIP_V6.0.html");</script></body>' \
+              '</html>' > _site/index.html
+          fi
+          ls -la _site
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
