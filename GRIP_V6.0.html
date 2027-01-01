@@ -642,14 +642,16 @@ function getSkinMaps(){
  return skinMaps={bump,roughMap}
 }
 function attachSkinShader(mat){
- mat.userData.skinU={uStress:{value:0},uXray:{value:0},uRimCol:{value:new T.Color(0xffbfa0)}}
+ mat.userData.skinU={uStress:{value:0},uSweat:{value:0},uXray:{value:0},uRimCol:{value:new T.Color(0xffbfa0)}}
  mat.onBeforeCompile=shader=>{
   shader.uniforms.uStress=mat.userData.skinU.uStress
+  shader.uniforms.uSweat=mat.userData.skinU.uSweat
   shader.uniforms.uXray=mat.userData.skinU.uXray
   shader.uniforms.uRimCol=mat.userData.skinU.uRimCol
   shader.fragmentShader=shader.fragmentShader
    .replace('#include <common>',`#include <common>
 uniform float uStress;
+uniform float uSweat;
 uniform float uXray;
 uniform vec3 uRimCol;`)
    .replace('#include <dithering_fragment>',`
@@ -660,11 +662,14 @@ float fres=pow(1.0-ndv,3.1);
 // Subtle warm dermal subsurface rim on opaque skin; crisp diagnostic rim in X-Ray
 vec3 rimTint=mix(uRimCol*(0.11+0.12*uStress),uRimCol*0.85,uXray);
 gl_FragColor.rgb+=rimTint*fres*(1.0-0.35*uXray);
+// Progressive athletic sweat sheen along upper muscle ridges under sustained exertion (matte at rest)
+float sweatMask=pow(1.0-ndv,2.15)*pow(clamp(sN.y*0.55+0.48,0.0,1.0),1.35);
+gl_FragColor.rgb+=vec3(0.98,0.92,0.86)*sweatMask*uSweat*0.20*(1.0-uXray);
 // Warm blood-flush under high isometric stress without blowing highlights
 gl_FragColor.rgb=mix(gl_FragColor.rgb,gl_FragColor.rgb*vec3(1.08,0.94,0.91),clamp(uStress*0.42,0.0,0.42)*(1.0-uXray));
 #include <dithering_fragment>`)
  }
- mat.customProgramCacheKey=()=>'grip-skin-v61'
+ mat.customProgramCacheKey=()=>'grip-skin-v62'
 }
 function makeSkinMat(color,rough=.65){
  const usePhys=!cheap&&typeof T.MeshPhysicalMaterial==='function'
@@ -736,17 +741,21 @@ function skinArm(parent,color,active){
  const U=V(),F=V(),X=V(),Z=V(),W=V(),armStart=V(),endU=V(),startF=V(),center=V(),zAxis=V(),at=V(),p1=V(),p2=V(),upV=V(),A=V(),B=V()
  const turnW=new T.Quaternion(),spinQ=new T.Quaternion(),identQ=new T.Quaternion()
  const _normV=V(),_nrm=V()
- return (a,e,h,load,roll,press,cup,frame,fibre,pump=0,wristCrack=0)=>{
+ return (a,e,h,load,roll,press,cup,frame,fibre,pump=0,wristCrack=0,sweat=0,pulse=0)=>{
  const pull=fibre?.pull??load,push=fibre?.push??press,flex=fibre?.flex??load,extend=fibre?.extend??load
  const safePump=clamp(pump,0,1)
  const crack=clamp(wristCrack,0,1)
+ const safeSweat=clamp(sweat,0,1)
+ const vPulse=1+.14*pulse*clamp(load+safePump)
  if(material.clearcoat!==undefined){
-  // Subtle sweat sheen only under exertion/pump, keeping natural matte-satin skin at rest
-  material.clearcoat=clamp(.04+.14*load+.16*safePump,0,.32)
-  material.roughness=clamp(.66-.09*load-.07*safePump,.48,.68)
+  // Progressive sweat sheen + exertion gloss, staying natural matte-satin at rest
+  material.clearcoat=clamp(.04+.12*load+.14*safePump+.24*safeSweat,0,.44)
+  material.clearcoatRoughness=clamp(.52-.22*safeSweat-.06*load,.22,.54)
+  material.roughness=clamp(.66-.08*load-.06*safePump-.11*safeSweat,.40,.68)
  }
  if(material.userData.skinU){
-  material.userData.skinU.uStress.value=clamp(.55*load+.65*safePump+.35*crack,0,1)
+  material.userData.skinU.uStress.value=clamp(.52*load+.62*safePump+.36*crack+.16*pulse*load,0,1)
+  material.userData.skinU.uSweat.value=safeSweat
  }
  U.subVectors(e,a).normalize();F.subVectors(h,e).normalize();X.crossVectors(U,F)
  if(X.lengthSq()<.00001)X.crossVectors(U,V(0,0,1))
@@ -772,13 +781,13 @@ function skinArm(parent,color,active){
    let biceps=(.016+.024*pull+.007*bend)*bell(f,.58-.07*bend-.022*pull,.18-.022*pull)*front**1.65
    let triceps=(.014+.019*push+.005*load)*bell(f,.48,.20)*rear*(.82+.28*x*x)
    let brachialis=(.007+.010*pull)*bell(f,.71,.14)*x*x
-   let cephVein=bell(x,.32+.05*Math.sin(f*9),.058)*bell(z,.86,.24)*bell(f,.56,.24)*(.55+.95*load+.5*safePump)
-   let r=(base+deltCap+(biceps+triceps+brachialis-.0052*latGroove-.0032*deltInsert)*Math.min(1,4.5*(1-t)))*dome+.0022*cephVein
+   let cephVein=bell(x,.32+.05*Math.sin(f*9),.058)*bell(z,.86,.24)*bell(f,.56,.24)*(.55+.95*load+.55*safePump)*vPulse
+   let r=(base+deltCap+(biceps+triceps+brachialis-(.0052+.0014*load)*latGroove-(.0032+.0010*load)*deltInsert)*Math.min(1,4.5*(1-t)))*dome+.0023*cephVein
    let rx=r*(.93+.07*bell(f,.18,.15)),rz=r*(1.05-.04*t)
    // Subtle armpit/armhole contact darkening at the very top of the deltoid
    let holeAO=t<.15?.08*(1-t/.15):0
-   let shade=1.01-holeAO-.09*latGroove*(.5+load)-.06*deltInsert-.085*front*t**3.5-.055*cephVein
-   vertex(j,i,center,X,Z,x*rx,z*rz,shade,.036*load+.022*pull,cephVein*.9)
+   let shade=1.01-holeAO-.098*latGroove*(.5+load)-.068*deltInsert*(.85+.3*load)-.085*front*t**3.5-.055*cephVein
+   vertex(j,i,center,X,Z,x*rx,z*rz,shade,.038*load+.024*pull+.016*safeSweat,cephVein*.9)
   }
  }
  // Crisp, bony athletic elbow: sharp Olecranon tip + medial/lateral epicondyles + clean cubital skin fold
@@ -834,32 +843,32 @@ function skinArm(parent,color,active){
    let groove=bell(x,-.10+.22*t,.12)*Math.max(0,z)*bell(t,.36,.24)
    // Distal wrist tendons (FCR / Palmaris Longus / FCU) tighten sharply during Cup, Flex, or Wrist Crack / Flop-Press!
    let wristZone=bell(t,.80,.18)*Math.max(0,z-.08)
-   let tendonStr=.52+flex+.52*Math.max(0,cup)+.85*crack
+   let tendonStr=(.52+flex+.54*Math.max(0,cup)+.92*crack)*vPulse
    let tendon=wristZone*(bell(x,-.22,.105)+bell(x,.06,.09)+bell(x,.34,.105))*tendonStr
    // Pose-driven wrist skin creases (palmar crease when cupping, dorsal crease when wrist cracks back)
    let cupCrease=bell(t,.93,.032)*Math.max(0,z)*clamp(cup,0,1)
    let crackCrease=bell(t,.92,.038)*Math.max(0,-z)*crack
-   // Sinuous 3D forearm veins (Cephalic, Y-branching Median Antebrachial, Ulnar/Dorsal) reacting to load + Forearm Pump
+   // Sinuous 3D forearm veins (Cephalic, Y-branching Median Antebrachial, Ulnar/Dorsal) reacting to load + Forearm Pump + pulse
    let vPath1=.42-.14*t+.16*Math.sin(t*7.8+.4)
    let vPath2=-.08+.26*t+.12*Math.sin(t*9.2+1.7)
    let vPath3=-.54+.18*t+.10*Math.sin(t*6.5+2.6)
    let vein1=bell(x,vPath1,.054)*Math.max(0,z+.25)*bell(t,.54,.34)
    let vein2=bell(x,vPath2,.048)*Math.max(0,z+.10)*bell(t,.46,.28)
    let vein3=bell(x,vPath3,.050)*bell(z,.22,.42)*bell(t,.58,.30)
-   let veinBoost=.68+.82*load+1.10*safePump
-   let veinAmt=clamp((vein1+vein2*.92+vein3*.78)*veinBoost,0,1.65)
+   let veinBoost=(.68+.84*load+1.15*safePump)*vPulse
+   let veinAmt=clamp((vein1+vein2*.92+vein3*.78)*veinBoost,0,1.72)
    // Bony Ulnar & Radial Styloid wrist knobs
    let ulnarStyloid=bell(t,.90,.048)*bell(x,-.86,.22)*bell(z,-.32,.34)*.0040
    let radStyloid=bell(t,.90,.048)*bell(x,.84,.22)*bell(z,.12,.34)*.0030
-   let r=base+peak*(flexor+extensor+.0062*x*x+.0120*ridge-.0034*groove)+ulnaBorder+.0032*tendon+.0030*veinAmt+.0030*flex*bell(t,.44,.16)*ridge+ulnarStyloid+radStyloid-.0018*(cupCrease+crackCrease)
+   let r=base+peak*(flexor+extensor+.0062*x*x+.0120*ridge-(.0034+.0010*safePump)*groove)+ulnaBorder+.0033*tendon+.0031*veinAmt+.0030*flex*bell(t,.44,.16)*ridge+ulnarStyloid+radStyloid-.0018*(cupCrease+crackCrease)
    if(active){
     const tail=clamp((t-.68)/.24),inside=clamp((t-.95)/.05)
     r+=(.0415+.036*(1-t)-.001*load*(1-t)-r)*tail*tail*(3-2*tail)
     r-=.0024*inside
    }
    let ovalZ=1-.15*t+(active?.15*t*clamp((t-.72)/.24):0)
-   let shade=1.01-.09*Math.max(0,z)*(1-t)**5-.075*groove*(.45+flex)-.065*(cupCrease+crackCrease)+.052*tendon+.030*(ulnarStyloid+radStyloid)*180+.028*veinAmt
-   let flush=.032*load+.062*safePump*peak+.024*bell(t,.08,.10)+.085*crack*wristZone
+   let shade=1.01-.09*Math.max(0,z)*(1-t)**5-.082*groove*(.45+flex+.25*safePump)-.065*(cupCrease+crackCrease)+.054*tendon+.030*(ulnarStyloid+radStyloid)*180+.030*veinAmt
+   let flush=.034*load+.066*safePump*peak+.024*bell(t,.08,.10)+.090*crack*wristZone+.018*safeSweat
    vertex(upper+hinge+j,i,center,A,B,u*r,v*r*ovalZ,shade,flush,veinAmt)
   }
  }
@@ -1063,13 +1072,16 @@ const Grip522=(()=>{
   const endRows=[]
   for(let i=0;i<size;i+=3)if(origin[i+2]<-78)endRows.push(i)
   let cached=-1
-  function wristSkin(hand,e,h,load){
+  function wristSkin(hand,e,h,load,sweat=0){
+   const safeSweat=clamp(sweat,0,1)
    if(mat.clearcoat!==undefined&&bioView===0){
-    mat.clearcoat=clamp(.045+.15*(load||0),0,.26)
-    mat.roughness=clamp(.64-.09*(load||0),.50,.66)
+    mat.clearcoat=clamp(.045+.13*(load||0)+.20*safeSweat,0,.38)
+    mat.clearcoatRoughness=clamp(.52-.20*safeSweat-.05*(load||0),.24,.54)
+    mat.roughness=clamp(.64-.08*(load||0)-.10*safeSweat,.42,.66)
    }
    if(mat.userData.skinU){
     mat.userData.skinU.uStress.value=clamp(.65*(load||0),0,1)
+    mat.userData.skinU.uSweat.value=safeSweat
    }
    if(cached===revision)return
    cached=revision
@@ -1234,13 +1246,17 @@ box(tableGroup,black,0,-.057,0,1.14,.11,.84)
 const tableTop=box(scene,0x313948,0,.001,0,1.13,.012,.83);tableTop.receiveShadow=true
 box(tableGroup,white,0,.009,0,1.12,.003,.008)
 let badge=logo(scene,'GRIP',-.573,-.05,0,.37,.09);badge.rotation.y=-Math.PI/2
+const pinPads={}
 for(let s of [-1,1]){
 let c=s>0?blue:red
 box(tableGroup,c,0,-.104,s*.211,1.15,.016,.42)
 for(let x of [-.45,.45])box(tableGroup,black,x,-.56,s*.34,.08,.97,.08)
 box(tableGroup,black,.069*s,.04,.211*s,.253,.074,.256)
 const ePad=box(scene,c,.069*s,.082,.211*s,.251,.023,.254);ePad.receiveShadow=true
-let pad=group(tableGroup,.334*s,.075,0);pad.rotation.y=-.27;box(pad,black,0,0,0,.115,.14,.384);box(pad,c,0,.067,0,.118,.042,.386)
+let pad=group(tableGroup,.334*s,.075,0);pad.rotation.y=-.27;box(pad,black,0,0,0,.115,.14,.384)
+const pinMat=new T.MeshStandardMaterial({color:c,roughness:.58,metalness:.04});pinMat.userData.dynamicColor=true
+const pinTop=box(scene,pinMat,.334*s,.142,0,.118,.042,.386);pinTop.rotation.y=-.27;pinTop.receiveShadow=true
+pinPads[s]={mesh:pinTop,mat:pinMat,baseCol:c,baseY:.142}
 cyl(tableGroup,metal,-s*.512,.155,0,.033,.305);cyl(tableGroup,black,-s*.512,.172,0,.035,.244);cyl(tableGroup,metal,-s*.512,.31,0,.036,.018)
 }
 mergeStatic(tableGroup,0)
@@ -1532,6 +1548,8 @@ let legs=[-1,1].map(i=>{
 })
 cyl(body,skin,0,.192,-.034,.106,.203)
 cyl(body,black,0,.155,-.022,.138,.027,.120)
+// Sculpted trapezius ridges bridging neck cleanly down into jersey collar (tense under load/struggle)
+const traps=[-1,1].map(i=>{const tr=ball(body,skin,i*.068,.176,-.022,.064,.040,.056);tr.rotation.z=-i*.52;return tr})
 let emblem=logo(body,'///',-.118,.035,-.205,.112,.060);emblem.rotation.y=Math.PI
 let skull=mesh(head,new T.LatheGeometry([[.01,-.162],[.071,-.15],[.114,-.106],[.128,-.052],[.135,.017],[.139,.089],[.124,.14],[.091,.18],[.052,.198],[0,.204]].map(([x,y])=>new T.Vector2(x,y)),24),skin,0,0,0,1,1,1.109)
 ball(head,skin,0,-.076,-.062,.103,.084,.095)
@@ -1570,7 +1588,7 @@ let armhole=limb(p,actCollar,[[0,1.02],[1,.98]]),armholeMesh=p.children.at(-1)
 let offWrap=i===-1?limb(p,bandMat,[[0,.94],[.22,1.02],[.78,1.02],[1,.95]]):null
 let offStripe=i===-1?limb(p,trim,[[0,1.05],[1,1.05]]):null
 let lastBio=-1
-return (e,h,m)=>{
+return (e,h,m,pulse=0)=>{
 let a=V(i*.242,.015,0).applyEuler(body.rotation).add(body.position)
 let tankRoot=V(i*.188,.026,0).applyEuler(body.rotation).add(body.position)
 let load=m.tension*(i===1?1:.53)
@@ -1590,20 +1608,21 @@ if(i===1&&lastBio!==bioView){
 }
 if(i===1)h=V(.046,-.119,.021).applyQuaternion(hand.quaternion).add(hand.position)
 const wCrack=i===1?clamp((-m.cup-.14)/.45):0
-if(bioView!==2||i!==1)armSkin(a,e,h,load,i===1?motion.roll:0,m.shoulder,m.cup,i===1?hand:null,i===1?fibre:null,i===1?(m.pump||0):0,wCrack)
+if(bioView!==2||i!==1)armSkin(a,e,h,load,i===1?motion.roll:0,m.shoulder,m.cup,i===1?hand:null,i===1?fibre:null,i===1?(m.pump||0):0,wCrack,m.sweat||0,i===1?pulse:0)
 // Smooth sleeveless shoulder bridge + slim dark armhole binding seated strictly on the torso side
 const sockEnd=mix(tankRoot,a,.72)
 sleeve(tankRoot,sockEnd,.112+.002*load)
 armhole(mix(tankRoot,a,.64),mix(tankRoot,a,.80),.098+.002*load)
 if(i===1){
  const liftH=Math.max(0,e.y-.168)
+ const pressIn=clamp((.168-e.y)*220,0,1)
  padShadow.position.set(e.x,.0955,e.z)
- const sc=1+liftH*3.2
+ const sc=(1+liftH*3.2)*(1-.08*pressIn)
  padShadow.scale.set(sc,1,sc*1.12)
- padShadMat.opacity=clamp(.36*(1-liftH*9.5),0,.38)*(bioView===2?.16:1)
+ padShadMat.opacity=clamp((.36+.14*pressIn)*(1-liftH*9.5),0,.48)*(bioView===2?.16:1)
  const sternum=V(0,.135,-.085).applyEuler(body.rotation).add(body.position)
  const scapPos=V(.092,-.016,.060).applyEuler(body.rotation).add(body.position)
- Object.assign(wristJob,{a,e,h:h.clone(),m,load,sternum,scapPos})
+ Object.assign(wristJob,{a,e,h:h.clone(),m,load,sweat:m.sweat||0,sternum,scapPos})
 }else{
  // Sleek pro athletic wrist wrap on off-hand peg arm with clean clearance over tapered wrist
  offWrap(mix(e,h,.76),mix(e,h,.95),.048,.045)
@@ -1616,11 +1635,12 @@ const wrap=s>0?refereeStrap(gripMesh.root):null
 const showArm=dissection(p,hand,gripMesh,s),units=[motor(),motor(),motor(),motor()]
 let smooth=0,tilt=0,carry=0,shellBio=-1
 const fibre={pull:0,push:0,flex:0,extend:0},motion={chest:0,hip:0,drive:0,load:0,roll:0}
+const kin={rx:0,rz:0,pitch:0,snap:0,padPress:0,trap:0}
 let tracked
 function follow(obj,k,target,rate,dt,reset){
  obj[k]=reset?target:approach(obj[k],target,rate,dt)
 }
-const wristJob={};wristJobs.push(()=>{gripMesh.wristSkin(hand,wristJob.e,wristJob.h,wristJob.load)
+const wristJob={};wristJobs.push(()=>{gripMesh.wristSkin(hand,wristJob.e,wristJob.h,wristJob.load,wristJob.sweat)
 wrap?.();showArm(wristJob.a,wristJob.e,wristJob.h,wristJob.m,units,wristJob.sternum,wristJob.scapPos)
 })
 return (m,t,dt)=>{
@@ -1648,27 +1668,45 @@ follow(motion,'roll',m.roll,19,dt,fresh)
 follow(motion,'drive',push,10,dt,fresh)
 follow(motion,'chest',clamp(.64*lean+.34*m.side+.33*m.shoulder-.18*m.open,-1,1),12,dt,fresh)
 follow(motion,'hip',motion.chest,5,dt,fresh)
-if(fresh){smooth=m.back;tilt=m.shoulder}
+if(fresh){smooth=m.back;tilt=m.shoulder;kin.rx=kin.rz=kin.pitch=kin.snap=kin.padPress=kin.trap=0}
 let tired=1-(s>0?energy:op)/100
-let tremor=motion.load*(.0008+.0026*tired)*(.62*Math.sin(39*t+s)+.38*Math.sin(51*t-s))
-let breath=(1-.72*effort)*(.006+.006*tired)*Math.sin(t*(3+2*tired)+s)
+// Inertial torso/shoulder recoil, wrist-crack flinch, pin follow-through, and elbow pad load compression
+const shockS=torqueShock*s,impS=impact*impactDir*s
+const surgeS=s>0?surgeFlash:0
+const crackFlinch=clamp((-m.cv-1.05)/4.0)
+follow(kin,'rx',clamp(.032*shockS+.052*impS+.022*surgeS,-.075,.075),15,dt,fresh)
+follow(kin,'rz',clamp(-.024*surgeS+.026*Math.max(0,-impS)-.018*Math.max(0,impS),-.045,.045),13,dt,fresh)
+follow(kin,'pitch',clamp(-.11*surgeS-.14*impS-.06*shockS,-.22,.22),14,dt,fresh)
+follow(kin,'snap',clamp(crackFlinch+.55*(s>0?wristSnap:wristSnap*.7)+.45*Math.max(0,-impS)),18,dt,fresh)
+follow(kin,'padPress',clamp((.55*m.drive+.45*m.back+.35*m.anchor+.4*surgeS)*(1-(s>0?risk:0))),12,dt,fresh)
+follow(kin,'trap',clamp(.52*motion.load+.48*struggle+.35*surgeS),11,dt,fresh)
+// Multi-harmonic physiological struggle tremor (8-19 Hz) scaled by isometric deadlock and fatigue
+const lockAmp=motion.load*(.38+.62*struggle+.75*tired)
+const tremorY=lockAmp*(.0010+.0025*tired)*(.52*Math.sin(42*t+s)+.31*Math.sin(68*t-1.4*s)+.17*Math.sin(94*t+2.1*s))
+const tremorX=lockAmp*(.0009+.0020*struggle)*(.58*Math.sin(54*t+1.7*s)+.42*Math.sin(83*t-s))
+const breath=(1-.64*effort)*(.006+.007*tired)*Math.sin(t*(3.1+2.2*tired)+s)
+const pulse=.5+.5*Math.sin(t*(9.2+5.6*tired+4.2*motion.load)+s)
 smooth=approach(smooth,m.back,6,dt);tilt=approach(tilt,m.shoulder,7,dt)
-torso.scale.z=.68+breath*.95+.018*motion.load;torso.scale.x=1+.022*motion.load
-let drop=.042*motion.drive+.093*Math.abs(v)+.061*smooth+.043*m.drive+.22*m.open
+torso.scale.z=.68+breath*.95+.022*motion.load+.012*kin.trap;torso.scale.x=1+.026*motion.load+.016*kin.trap
+traps.forEach((tr,idx)=>{tr.scale.y=.038+.010*kin.trap;tr.position.y=.176+.007*kin.trap;tr.rotation.z=(idx?-1:1)*(.52-.06*kin.trap)})
+let drop=.042*motion.drive+.093*Math.abs(v)+.061*smooth+.043*m.drive+.22*m.open+.026*Math.max(0,impS)+.018*surgeS
 let outside=s>0?style:opponentGrip()
 let setup=outside===1?.016:outside===2?-.026:outside===3?.024:outside===4?.032:0
 let hookHold=clamp(Math.max(0,m.cup)*(1-clamp((m.slide-.52)/.35)))
 let commit=clamp(m.shoulder+.38*hookHold)
 let visSlide=m.slide*(1-.75*hookHold)
-let e=V(.062-.058*lean-.015*m.side,.168+.055*(s>0?risk:0),.204+1.25*reach(s<0)+setup+.078*visSlide-.042*commit+.026*m.open)
-body.position.set(-.105-.19*lean-.095*m.drive+.074*tilt+.041*m.open,.523-drop+breath+tremor,.572-.095*commit+.082*smooth*(1-.75*hookHold)-.056*v+.075*m.open)
-body.rotation.set(-.236-.24*tilt+.16*smooth+.25*m.open,-.19-.18*tilt-.135*lean-.18*m.drive,.224*lean+.12*m.drive-.095*m.open)
-body.rotation.y+=-.21*motion.chest+.09*fibre.pull
-body.rotation.x+=-.125*motion.drive+.06*fibre.pull
+let e=V(.062-.058*lean-.015*m.side+.35*tremorX,.168-.0042*kin.padPress+.055*(s>0?risk:0),.204+1.25*reach(s<0)+setup+.078*visSlide-.042*commit+.026*m.open)
+body.position.set(-.105-.19*lean-.095*m.drive+.074*tilt+.041*m.open-kin.rx+tremorX,.523-drop+breath+tremorY,.572-.095*commit+.082*smooth*(1-.75*hookHold)-.056*v+.075*m.open+kin.rz)
+body.rotation.set(-.236-.24*tilt+.16*smooth+.25*m.open+kin.pitch,-.19-.18*tilt-.135*lean-.18*m.drive-.9*kin.rx,.224*lean+.12*m.drive-.095*m.open+.85*kin.rx)
+body.rotation.y+=-.21*motion.chest+.09*fibre.pull-.06*kin.snap
+body.rotation.x+=-.125*motion.drive+.06*fibre.pull+.075*kin.snap
 body.rotation.z+=.112*motion.chest+.045*m.side
 body.position.x-=.049*motion.chest;body.position.z+=.033*fibre.pull-.04*motion.drive
 const apart=phase==='slip'&&timer>1.30
-hand.position.set(-.353*lean,.537+heightBias()-.321*(1-Math.cos(pos*1.45))+lift,s*drag)
+const lockVib=Math.min(me.tension,rival.tension)*(.35+.65*struggle)
+const handVibX=lockVib*.0012*(.6*Math.sin(54*t)+.4*Math.sin(83*t+1.1))
+const handVibY=lockVib*.0010*(.55*Math.sin(42*t+.7)+.45*Math.sin(71*t))
+hand.position.set(-.353*lean+handVibX*s,.537+heightBias()-.321*(1-Math.cos(pos*1.45))+lift+handVibY-.014*Math.max(0,pinBounce)*Math.abs(pos),s*drag)
 if(apart)hand.position.add(V(.026,0,.106+.016*Math.sin((1.95-timer)*4.83)).applyEuler(hand.rotation))
 hand.rotation.order='ZXY';hand.rotation.set(s*wristTilt,twist,1.466*v+s*rollTwist)
 squeezePost(effort)
@@ -1722,16 +1760,16 @@ if(s>0){let arm=body.position.clone().add(offset).sub(e)
 let hip=V(0,-.435,0).applyEuler(body.rotation).add(body.position)
 hip.x+=.068*(motion.chest-motion.hip);hip.z+=.029*motion.hip
 pelvis.rotation.y=-.17*motion.hip;pelvis.position.copy(hip);legs.forEach(f=>f(hip,effort,drop))
-head.rotation.set(-.13+.16*v-.17*smooth,.134+.36*lean,-.15*lean)
+head.rotation.set(-.13+.16*v-.17*smooth+.11*kin.snap+.08*kin.pitch,.134+.36*lean-.16*kin.rx,-.15*lean-.10*kin.snap)
 head.rotation.y+=.21*motion.chest-.12*lean
-head.rotation.x-=.094*motion.drive
-jaw.scale.y=.005+.005*effort+.004*tired
+head.rotation.x-=.094*motion.drive+.04*struggle
+jaw.scale.y=.005+.006*effort+.004*tired+.005*kin.snap+.003*struggle
 for(let {eye,iris,brow,i} of eyes){
-brow.rotation.z=i*(.15+.17*effort);brow.position.y=.044-.008*effort
-eye.scale.y=.0095-.003*effort;iris.scale.y=eye.scale.y
+brow.rotation.z=i*(.15+.19*effort+.10*struggle+.08*kin.snap);brow.position.y=.044-.009*effort-.003*struggle
+eye.scale.y=.0095-.0034*effort-.0012*struggle;iris.scale.y=eye.scale.y
 iris.position.x=i*.056-.007*lean
 }
-arms[0](e,wrist,m);arms[1](V(-.438-.095*lean,.221-.072*Math.abs(v)-.04*m.back,.388+.075*smooth),V(-.515,.192,.116),m)
+arms[0](e,wrist,m,pulse);arms[1](V(-.438-.095*lean,.221-.072*Math.abs(v)-.04*m.back,.388+.075*smooth),V(-.515,.192,.116),m,pulse*.5)
 }}
 const fighters=[fighter(1),fighter(-1)],cam1=new T.PerspectiveCamera(43,1,.025,24),cam2=new T.PerspectiveCamera(52,1,.025,24)
 let actualElbow=90,marks=[],mode=3,drag=0,lift=0,twist=0,opening=0,ww,hh
@@ -1760,6 +1798,7 @@ let poseRef,velocities=[0,0,0],camInit=false,camModePrev=-1
 const _camTgt=V(),_camDir=V(),_c1Des=V(),_c1Look=V(),_c2Des=V(),_c2Look=V()
 const _c1Pos=V(),_c1Aim=V(),_c2Pos=V(),_c2Aim=V()
 let camRecoil=0
+const _padFlashCol=new T.Color(0xfff0c2)
 function settle(id,x,target,k,dt){
  const v=velocities[id],a=x-target,b=v+k*a,r=Math.exp(-k*dt)
  velocities[id]=(v-k*b*dt)*r
@@ -1768,11 +1807,33 @@ function settle(id,x,target,k,dt){
 function draw(t,dt){
 if(me!==poseRef){poseRef=me;velocities.fill(0)}
 let strain=Math.min(me.tension,rival.tension)
+const effDt=dt||0
+if(effDt>0){
+ // Damped elastic pin-pad cushion spring (substepped for stability at low FPS)
+ const sub=Math.min(effDt,.04)
+ pinVel+=(-190*pinBounce-13.5*pinVel)*sub
+ pinBounce+=pinVel*sub
+ if(Math.abs(pinBounce)<1e-4&&Math.abs(pinVel)<1e-3)pinBounce=pinVel=0
+}
+for(const s of [-1,1]){
+ const pp=pinPads[s];if(!pp)continue
+ // s=-1 is red pad (player pins rival when pos>0); s=1 is blue pad (rival pins player when pos<0)
+ const near=clamp(((-s*pos)-.84)/.16)
+ const hit=impactDir===-s?Math.max(0,pinBounce):0
+ const comp=clamp(.16*near+.34*hit,.0,.42)
+ const sy=clamp(1-comp+(impactDir===-s&&pinBounce<0?-pinBounce*.12:0),.58,1.08)
+ pp.mesh.scale.y=.042*sy
+ pp.mesh.position.y=pp.baseY-.021*(1-sy)
+ const glow=clamp(.22*near+.55*hit,0,.72)
+ pp.mat.color.setHex(pp.baseCol).lerp(_padFlashCol,glow)
+}
 drag=approach(drag,.075*(me.back-rival.back)+.028*(rival.shoulder-me.shoulder)+.015*(me.open-rival.open),9,dt)
 lift=approach(lift,(Math.max(me.rise,rival.rise)*.037-.035*Math.max(me.chop,rival.chop)-.023*Math.max(me.drive,rival.drive)+.0026*strain*Math.sin(t*35))*(1-Math.abs(pos)),12,dt)
+const cupWhip=clamp((me.cv-rival.cv)*.024,-.09,.09)
+const rollWhip=clamp((me.rv-rival.rv)*.018,-.07,.07)
 wristTilt=settle(0,wristTilt,.30*(me.fz-rival.fz),27,dt)
-twist=settle(1,twist,.68*(me.cup-rival.cup),23,dt)
-rollTwist=settle(2,rollTwist,.52*(me.roll-rival.roll)*(1-Math.abs(pos)),25,dt)
+twist=settle(1,twist,.68*(me.cup-rival.cup)+cupWhip,23,dt)
+rollTwist=settle(2,rollTwist,(.52*(me.roll-rival.roll)+rollWhip)*(1-Math.abs(pos)),25,dt)
 opening=approach(opening,+(phase==='slip'),10,dt)
 Grip522.pose(dt)
 fighters[0](me,t,dt);fighters[1](rival,t,dt);wristJobs.forEach(run=>run())
@@ -1782,16 +1843,21 @@ if(cheap){
 }
 let width=ww/(mode?1:2),a=width/Math.max(1,hh)
 renderer.setScissorTest(true)
-// Subtle frame-rate independent torque micro-recoil (capped very small, respects shake toggle)
-const rawRecoil=shake&&phase==='fight'&&!paused?clamp(Math.abs(vel)*.0016+.0020*clamp(burst/.20)+.0014*clamp((Math.abs(pos)-.82)/.18),0,.0055):0
-camRecoil=approach(camRecoil,rawRecoil,14,dt||.016)
+// Frame-rate independent torque micro-recoil + impact/surge/wrist-crack camera impulse (respects shake toggle)
+const activeShake=shake&&!paused&&(phase==='fight'||camImpulse>.01)
+const rawRecoil=activeShake?clamp(Math.abs(vel)*.0017+.0022*clamp(burst/.20)+.0014*clamp((Math.abs(pos)-.82)/.18)+.0012*struggle+.0095*camImpulse,0,.0145):0
+camRecoil=approach(camRecoil,rawRecoil,18,dt||.016)
 const snap=!camInit||camModePrev!==mode||dt<=0
 camInit=true;camModePrev=mode
 const kCam=1-Math.exp(-11*(dt||.016))
 function render(camera,x){
  if(leftArm)x=ww-width-x
- const amt=camRecoil*(mode===3?.32:1)
- if(amt>1e-5){camera.position.x+=amt*Math.sin(t*68);camera.position.y+=amt*Math.sin(t*53)}
+ const amt=camRecoil*(mode===3?.36:1)
+ if(amt>1e-5){
+  const punch=shake?camImpulse*.0075*(mode===3?.35:1)*impactDir:0
+  camera.position.x+=amt*Math.sin(t*72)-punch
+  camera.position.y+=amt*Math.sin(t*57)-Math.abs(punch)*.45
+ }
  camera.aspect=a;camera.updateProjectionMatrix();renderer.setViewport(x,0,width,hh);renderer.setScissor(x,0,width,hh);renderer.render(scene,camera)
 }
 if(mode<2){
@@ -1887,6 +1953,7 @@ function assisted(input){
  return input
 }
 let drained=false;let phase='idle',player=0,cpu=0,pos=0,risk=0,guard=false,keys={s:false},strapped=false,energy=100,op=100,hold=0,burst=0,cool=0,vel=0,control=0,timer=0,think=0,clock=0,wins=0,loss=0,warn=0,foul=0,reason='',grasp=1,level=1,style=0,muted=false,ac
+let hitStop=0,impact=0,impactDir=0,pinBounce=0,pinVel=0,surgeFlash=0,wristSnap=0,struggle=0,torqueShock=0,prevVel=0,camImpulse=0
 const names=['THỦ','TOPROLL','HOOK','PRESS'],msg=x=>message.textContent=x
 function tone(f,d=.12){if(muted||!ac)return;let o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);o.frequency.value=f;g.gain.setValueAtTime(.11,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d)}
 function audio(){if(!ac&&window.AudioContext)ac=new AudioContext();ac?.resume()}
@@ -1895,7 +1962,7 @@ const $=id=>document.getElementById(id)
 let readMove=0,readTime=0,readPower=0,practice=false,slow=false,paused=false,rewind=false,history2=[],playAt=0,saved,rec=0,total=0,peak=0,finishText='',lastMove='',controlKeys='qwesadrfzxjkuilo',hotkeys=[...document.querySelectorAll('[data-k]')]
 const gripNames=['NẮM CÂN BẰNG','NẮM CAO','NẮM SÂU','NẮM THẤP','NẮM MỞ']
 const gripNotes=['Cân bằng · thử Q hoặc W','Nâng khớp trỏ · Q + R','Ôm sâu · W + F','Hạ cạnh út · Q + U','Giữ thế mở · O + J']
-const joint=()=>({chop:0,yielding:0,anchor:0,open:0,slide:0,drive:0,elbow:90,fx:0,fy:0,fz:0,cup:0,cv:0,roll:0,rv:0,high:0,low:0,rise:0,back:0,side:0,load:0,shoulder:0,tension:0,pump:0,humeralRisk:0,declineRisk:0,padX:0,padZ:0,effElbow:1,effWrist:1,effHeight:1,effTotal:1})
+const joint=()=>({chop:0,yielding:0,anchor:0,open:0,slide:0,drive:0,elbow:90,fx:0,fy:0,fz:0,cup:0,cv:0,roll:0,rv:0,high:0,low:0,rise:0,back:0,side:0,load:0,shoulder:0,tension:0,pump:0,sweat:0,humeralRisk:0,declineRisk:0,padX:0,padZ:0,effElbow:1,effWrist:1,effHeight:1,effTotal:1})
 let me=joint(),rival=joint(),ai={},holdPose=false
 function clearKeys(){keys={s:false};hotkeys.forEach(b=>b.classList.remove('on'))}
 const modal=()=>help.open||prefs.open||academy.open
@@ -1911,6 +1978,7 @@ function changeSpeed(){slow=!slow;speed.textContent=slow?'½×':'1×';speed.clas
 speed.onclick=changeSpeed
 function resetPose(){
 me=joint();rival=joint();ai={};readTime=readMove=readPower=0;drained=false;player=cpu=vel=pos=control=clock=think=cool=burst=risk=0;grasp=1;guard=false;energy=op=100;holdPose=false;drag=lift=twist=wristTilt=rollTwist=0;humerusSlopeY=.25
+hitStop=impact=impactDir=pinBounce=pinVel=surgeFlash=wristSnap=struggle=torqueShock=prevVel=camImpulse=0
 }
 function init(full){
 if(full)wins=loss=0
@@ -1930,18 +1998,19 @@ function record(){history2.push(snapshot());if(history2.length>360)history2.shif
 function playBack(){
 if(rewind){restore(saved);rewind=false;document.body.classList.remove('replaying');replayCue.hidden=true;paused=false;pauseUI();msg(finishText);summaryBox.hidden=false;replay.textContent='B · XEM LẠI';button(practice?'TẬP TIẾP':wins===2||loss===2?'ĐẤU LẠI':'HIỆP TIẾP ›');lab.disabled=false;return}
 if(phase!=='done'||history2.length<2)return
-saved=snapshot();restore(history2[0]);paused=false;pauseUI();playAt=0;rewind=true;document.body.classList.add('replaying');replayCue.hidden=false;replayBar.style.width='0%';summaryBox.hidden=true;replay.textContent='B · DỪNG XEM';button('XEM LẠI',true);lab.disabled=true;msg('XEM LẠI  ·  ½×')
+saved=snapshot();restore(history2[0]);hitStop=impact=pinBounce=pinVel=surgeFlash=wristSnap=struggle=torqueShock=camImpulse=0;paused=false;pauseUI();playAt=0;rewind=true;document.body.classList.add('replaying');replayCue.hidden=false;replayBar.style.width='0%';summaryBox.hidden=true;replay.textContent='B · DỪNG XEM';button('XEM LẠI',true);lab.disabled=true;msg('XEM LẠI  ·  ½×')
 }
 replay.onclick=playBack
 function finish(win,why){
 record();phase='done';clearKeys();if(!practice)win?wins++:loss++;score()
+if(why==='PIN'){hitStop=.068;impact=1;impactDir=win?1:-1;pinBounce=1;pinVel=-4.4;camImpulse=.95}
 let end=wins===2||loss===2
 finishText=(practice?'HOÀN THÀNH':(win?'BẠN THẮNG':'BẠN THUA')+(end?' TRẬN':' HIỆP'))+' · '+why
 msg(finishText);button(practice?'TẬP TIẾP':end?'ĐẤU LẠI':'HIỆP TIẾP ›');effect(why==='PIN'?'pad':'go')
 summaryBox.textContent=total.toFixed(1)+' s   /   XOẮN TỐI ĐA '+Math.round(peak*57.296)+'°   /   '+(why!=='PIN'?why:clock>30?'LỢI THẾ GÓC TAY':(win?player:cpu)?moveName(win?me:rival,win?player:cpu):'ÉP CHẠM ĐỆM')
 summaryBox.hidden=false;replay.hidden=history2.length<2;lab.disabled=false;guard=false
 }
-function stop(x){if(foul>=2)return finish(false,'2 LỖI');phase='stop';timer=1.55;clearKeys();msg(x);button('ĐẶT LẠI TAY',true);effect("thump")}
+function stop(x){if(foul>=2)return finish(false,'2 LỖI');phase='stop';timer=1.55;impact=.52;impactDir=-Math.sign(pos||1);camImpulse=.44;clearKeys();msg(x);button('ĐẶT LẠI TAY',true);effect("thump")}
 function action(){
 if(modal()||rewind)return
 if(paused)return pauseGame()
@@ -1949,7 +2018,7 @@ audio()
 if(lesson>=0)return coachSpace()
 if(phase==='done'){init(wins===2||loss===2);ready();return}
 if(phase==='idle')ready()
-else if(phase==='fight'&&cool<=0&&energy>=16&&!drained){burst=.48;cool=3;energy-=practice?0:14;effect("thump")}
+else if(phase==='fight'&&cool<=0&&energy>=16&&!drained){burst=.48;cool=3;energy-=practice?0:14;surgeFlash=1;hitStop=.026;impact=Math.max(impact,.45);impactDir=1;camImpulse=Math.max(camImpulse,.52);vel+=.22;effect("thump")}
 }
 start.onclick=action
 function key(k,v){
@@ -2013,6 +2082,8 @@ m[speed]+=d*((target-m[angle])*elasticity-m[speed]*13)
 m[angle]+=d*m[speed]
 }
 m.tension=approach(m.tension,clamp(work*.71+boost*.41+Math.abs(m.rv)*.065),9,d)
+const sweatRate=phase==='fight'?(.020*m.tension+.026*(m.pump||0)+.016*(1-en/100)+.014*boost):-.045
+m.sweat=clamp((m.sweat||0)+d*sweatRate)
 let demand=k||Object.values(input).some(Boolean)?Math.max(0,work-.024*(gripStyle===1||gripStyle===2)-.034*low-.002*def-.014*(.19+.12*(gripStyle===2)+.17*low)*(1-.18*def)):0
 let cost=5.25*demand+3.6*Math.max(0,demand-.99)+2*e-12*Math.exp(-((demand/.038)**2))
 let lever=m.side*(.18+.16*clamp(adv+.4))+m.back*(.112+.11*m.rise)+.08*m.rise
@@ -2075,6 +2146,13 @@ let defense=practice?.34+pos*.48:v.force*(1+(level-1)*.54)*(.89+.13*Math.sin(3*c
 let counter=practice?0:clamp((readTime-3.2)/2.8)*readPower*(.65+.35*op/100)
 let torque=u.force-counter-defense*(practice?1:clamp(clock/(profile===1?.44:.8),.48,1))+control*.34+pos*.08+(practice?0:Math.max(0,clock-30)*.085*Math.sign(pos))
 vel+=d*(torque*(1.18+Math.min(.6,clock*.023))-vel*(2.12+.31*(me.low+rival.low)));pos=clamp(pos+vel*d,-1,1)
+// Kinematic inertia shock, isometric struggle lock, and sudden wrist-crack detector
+const accel=clamp((vel-prevVel)/Math.max(1e-4,d),-14,14);prevVel=vel
+torqueShock=approach(torqueShock,clamp(accel*.15,-1,1),15,d)
+const isoLock=clamp(Math.min(me.tension,rival.tension)*1.15)*clamp(1-Math.abs(vel)*1.55)
+struggle=approach(struggle,isoLock,7,d)
+const crackNow=(me.cup<-.22&&me.cv<-1.1)||(rival.cup<-.22&&rival.cv<-1.1)
+if(crackNow&&wristSnap<.25){wristSnap=1;camImpulse=Math.max(camImpulse,.34);effect('crack')}
 // V6.0 WAF Bone Safety & Pad Boundary Detectors
 const padSlideOut=Math.max(Math.abs(me.padX),Math.abs(me.padZ))>1.04&&!me.anchor
 risk=clamp(risk+d*(player===3&&pos<-.22?.78:padSlideOut?.42:-1.55))
@@ -2093,9 +2171,9 @@ if(!strapped){
 let slip=slipRate(me,rival)
 grasp=clamp(grasp-d*slip)
 if(grasp<=0){
- if(Math.abs(pos)<.66){phase='slip';timer=1.95;clearKeys();msg('TUỘT TAY');effect('thump');button('ĐẶT LẠI TAY',true);return}
+ if(Math.abs(pos)<.66){phase='slip';timer=1.95;impact=.55;impactDir=0;camImpulse=.40;clearKeys();msg('TUỘT TAY');effect('thump');button('ĐẶT LẠI TAY',true);return}
  if(pos<=-.66&&!input.s&&!input.z&&!input.x&&!practice){foul++;grasp=.35;return stop('CỐ TÌNH TUỘT TAY Ở VÙNG THUA · 1 LỖI')}
- if(pos>=.66&&!practice){phase='slip';timer=1.95;clearKeys();msg('ĐỐI THỦ TUỘT TAY · QUẤN ĐAI');effect('thump');button('ĐẶT LẠI TAY',true);return}
+ if(pos>=.66&&!practice){phase='slip';timer=1.95;impact=.55;impactDir=0;camImpulse=.40;clearKeys();msg('ĐỐI THỦ TUỘT TAY · QUẤN ĐAI');effect('thump');button('ĐẶT LẠI TAY',true);return}
 }
 }
 }
@@ -2147,12 +2225,25 @@ if(me.humeralRisk>.50){
 let last=0,time=0,credit=0
 function loop(now){let dt=Math.min(.22,(now-last)/1000);last=now
 if(!modal()&&!document.hidden){
+let drawDt=paused?0:Math.min(.09,dt)*(slow||rewind?.5:1)
 if(!paused){
-if(demo){showExample(dt*(slow?.5:1))}else if(rewind){playAt+=dt*15;if(playAt>=history2.length)playBack();else restore(history2[Math.floor(playAt)])}
-else {credit+=dt*(slow?.5:1);while(credit>=1/120){tick(1/120);credit-=1/120}}
-time+=dt*(rewind||slow?.5:1);hud()
+ const frozen=hitStop>0&&!demo&&!rewind
+ if(frozen){
+  hitStop=Math.max(0,hitStop-dt)
+  drawDt*=.08
+ }else if(demo){showExample(dt*(slow?.5:1))}
+ else if(rewind){playAt+=dt*15;if(playAt>=history2.length)playBack();else restore(history2[Math.floor(playAt)])}
+ else {credit+=dt*(slow?.5:1);while(credit>=1/120){tick(1/120);credit-=1/120}}
+ // Smooth frame-rate independent decay of kinetic impulses (continues smoothly post-PIN)
+ const decDt=Math.min(.09,dt)
+ impact=approach(impact,0,frozen?2.5:6.2,decDt)
+ surgeFlash=approach(surgeFlash,0,5.8,decDt)
+ wristSnap=approach(wristSnap,0,7.5,decDt)
+ camImpulse=approach(camImpulse,0,frozen?3.0:9.5,decDt)
+ if(phase!=='fight'){struggle=approach(struggle,0,6,decDt);torqueShock=approach(torqueShock,0,9,decDt)}
+ time+=drawDt;hud()
 }
-draw(time,paused?0:Math.min(.09,dt)*(slow||rewind?.5:1))
+draw(time,drawDt)
 }
 requestAnimationFrame(loop)}
 
@@ -2168,6 +2259,7 @@ function effect(type){
   src.connect(filter).connect(amp).connect(ac.destination);src.start(t)
  }
  if(type==='strap'){for(let i=0;i<8;i++)noise(i*.03,.071,1800+190*i,.22);noise(.26,.095,520,.68)}
+ else if(type==='crack'){noise(0,.065,2400,.48);noise(.014,.09,780,.52)}
  else if(type==='go'){
   let o=ac.createOscillator(),g=ac.createGain()
   o.frequency.setValueAtTime(1450,now);o.frequency.linearRampToValueAtTime(2040,now+.04);o.frequency.linearRampToValueAtTime(1840,now+.20)
@@ -2516,11 +2608,14 @@ function displayRig(camera,width,height){
  const project=v=>{_projV.copy(v).project(camera);return [xOff+((leftArm?-_projV.x:_projV.x)+1)*width/2,(1-_projV.y)*height/2,_projV.z]}
  if(rewind&&history2.length>1)replayBar.style.width=Math.round(clamp(playAt/history2.length)*100)+'%'
  if(drawAnat){
-  const padLeft=xOff+(mode===1&&!loadout.hidden&&width>960?204:10)
-  const rightEdge=xOff+width-((mode===1||mode===3)&&width>960?204:12)
+  const cleanHud=document.body.classList.contains('clean')
+  const hasSidePanels=!cleanHud&&innerWidth>960&&innerHeight>675
+  const panelPad=hasSidePanels?Math.ceil(width*.024)+(innerWidth<=1100?174:212)+18:12
+  const padLeft=xOff+((mode===1||mode===3)&&!loadout.hidden&&hasSidePanels?panelPad:12)
+  const rightEdge=xOff+width-((mode===1||mode===3)&&hasSidePanels?panelPad:12)
   const minY=width<760?86:56,maxY=height-(demo?158:width<760?62:42)
   const midX=xOff+width*.5
-  const handKeepOut=Math.min(110,width*.14)
+  const handKeepOut=Math.min(104,width*.13)
   const items=bioPts.map(it=>{
    const [sx,sy,sz]=project(it.pt)
    return {...it,sx,sy,ok:sz>-1&&sz<1&&sx>xOff+8&&sx<xOff+width-8&&sy>24&&sy<maxY+24}
@@ -2534,7 +2629,8 @@ function displayRig(camera,width,height){
    const [line,dotEl,rect,txt]=g.children
    if(txt.textContent!==it.label)txt.textContent=it.label
    const measured=typeof txt.getComputedTextLength==='function'?txt.getComputedTextLength():it.label.length*6.6
-   const boxW=Math.min(Math.max(120,width*.34),Math.max(88,Math.ceil(measured)+18))
+   const availW=Math.max(120,rightEdge-padLeft)
+   const boxW=Math.min(availW,Math.max(120,width*.32),Math.max(88,Math.ceil(measured)+18))
    const rightSide=it.sx>=midX-(mode===3?24:0)
    let ly=clamp(it.sy,minY,maxY)
    for(const prev of placed){if(prev.rightSide===rightSide&&Math.abs(ly-prev.ly)<26)ly=prev.ly+26}
@@ -2543,9 +2639,10 @@ function displayRig(camera,width,height){
     for(let k=placed.length-1;k>=0;k--)if(placed[k].rightSide===rightSide&&Math.abs(ly-placed[k].ly)<26)ly=placed[k].ly-26
    }
    ly=clamp(ly,minY,maxY)
+   const maxLx=Math.max(padLeft,rightEdge-boxW-4)
    const lx=rightSide
-    ?clamp(Math.max(it.sx+30,rightEdge-boxW-4),padLeft,Math.max(padLeft,rightEdge-boxW-4))
-    :clamp(Math.min(it.sx-boxW-30,midX-handKeepOut-boxW),padLeft,Math.max(padLeft,rightEdge-boxW-4))
+    ?clamp(Math.max(it.sx+28,rightEdge-boxW-4),padLeft,maxLx)
+    :clamp(Math.min(it.sx-boxW-28,midX-handKeepOut-boxW),padLeft,maxLx)
    placed.push({rightSide,ly})
    const anchorX=rightSide?lx:lx+boxW
    line.setAttribute('x1',it.sx.toFixed(1));line.setAttribute('y1',it.sy.toFixed(1));line.setAttribute('x2',anchorX.toFixed(1));line.setAttribute('y2',ly.toFixed(1));line.setAttribute('stroke',it.col)
