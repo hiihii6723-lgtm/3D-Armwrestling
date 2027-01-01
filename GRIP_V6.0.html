@@ -371,8 +371,106 @@ header #fit:disabled{cursor:default}
 body.underground header{background:rgba(10,12,16,.84);border-bottom-color:rgba(196,144,96,.22);backdrop-filter:blur(8px)}
 body.underground #loadout,body.underground #stats,body.underground #demoPanel{background:rgba(12,15,20,.80);border-color:rgba(168,140,112,.28);box-shadow:0 14px 32px rgba(0,0,0,.62);backdrop-filter:blur(8px)}
 body.underground .side{text-shadow:0 1px 6px rgba(0,0,0,.85)}
+/* Explicit WAF Referee Foul Callout Card & Live Foul Counters */
+#foulPills{display:inline-flex;align-items:center;gap:6px;margin-left:8px;vertical-align:middle}
+.fpill{display:inline-flex;align-items:center;gap:4px;padding:1px 7px;border-radius:999px;font:700 11px b;letter-spacing:.6px;border:1px solid #35475b;background:#0b131dcc;color:#9eb3c9}
+.fpill i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#334558}
+.fpill.warn{border-color:#f5a638;background:#2e1d08e8;color:#ffd899}
+.fpill.warn i.on{background:#ffb84d;box-shadow:0 0 6px #ffae38}
+.fpill.f1{border-color:#ff5b4d;background:#341013ee;color:#ffd2ce}
+.fpill.f1 i.on{background:#ff5548;box-shadow:0 0 6px #ff4438}
+.fpill.f2{border-color:#ff2d2d;background:#4a0a10f5;color:#fff;box-shadow:0 0 14px #ff2a2a66}
+.fpill.f2 i.on{background:#ff3b3b;box-shadow:0 0 8px #ff2a2a}
+#foulCard{position:absolute;top:72px;left:50%;transform:translateX(-50%);z-index:6;width:min(460px,88vw);padding:9px 14px;border-radius:10px;background:rgba(28,10,12,.93);border:1.5px solid #ff4e42;box-shadow:0 12px 34px rgba(0,0,0,.72),0 0 24px rgba(255,58,48,.24);pointer-events:none;text-align:left;backdrop-filter:blur(8px)}
+#foulCard.warn{background:rgba(32,21,7,.93);border-color:#ffae38;box-shadow:0 12px 34px rgba(0,0,0,.72),0 0 22px rgba(255,174,56,.22)}
+#foulCard.info{background:rgba(10,24,36,.92);border-color:#4ec5ff;box-shadow:0 12px 32px rgba(0,0,0,.70),0 0 20px rgba(78,197,255,.20)}
+#foulCard.loss{background:rgba(46,7,11,.96);border-color:#ff3030;box-shadow:0 14px 40px rgba(0,0,0,.80),0 0 32px rgba(255,36,36,.38)}
+#foulHead{display:flex;justify-content:space-between;align-items:center;gap:8px;font:700 11px b;letter-spacing:1.1px;color:#ff948a;text-transform:uppercase;margin-bottom:3px}
+#foulCard.warn #foulHead{color:#ffd07c}
+#foulCard.info #foulHead{color:#8ce0ff}
+#foulTitle{font:800 17px b;letter-spacing:.6px;color:#fff;line-height:1.2}
+#foulDesc{margin-top:4px;font:500 12.5px v;color:#e8eef6;line-height:1.35}
+#foulTip{margin-top:5px;padding-top:5px;border-top:1px solid rgba(255,255,255,.12);font:600 12px v;color:#ffe2a8;line-height:1.3}
+#foulCard.info #foulTip{color:#bfeaff}
+@media(max-width:760px){#foulCard{top:68px;padding:8px 11px}#foulTitle{font-size:14px}#foulDesc,#foulTip{font-size:11px}#foulPills{margin-left:4px;gap:4px}.fpill{font-size:10px;padding:1px 5px}}
+#stageBtn{border-color:rgba(255,191,82,.55);color:#ffd584;background:rgba(255,180,58,.12);font-weight:700}
+#stageBtn:hover{background:rgba(255,180,58,.24);color:#fff}
+header nav{gap:5px}header nav button{white-space:nowrap;padding:4px 8px;font-size:11.5px}
+#nextStage{margin-top:6px;margin-left:6px;padding:6px 14px;border-radius:6px;border:1px solid rgba(112,215,255,.55);background:linear-gradient(180deg,rgba(24,142,212,.92),rgba(13,92,162,.94));color:#fff;font:700 13px b;letter-spacing:.7px;cursor:pointer;pointer-events:auto}
+#nextStage:hover{filter:brightness(1.12)}
+#stageModal{width:min(860px,94vw);max-height:88vh;overflow:auto;padding:18px 20px;border:1px solid rgba(255,194,92,.32);background:rgba(12,16,24,.97);color:#eef3fa;border-radius:12px}
+#stageModal h2{margin:6px 0 4px;font:800 22px b;letter-spacing:1px;color:#fff}
+#stageModal .stSub{margin:0 0 12px;font:500 12.5px v;color:#a8b5c7}
+#stageProgress{font:700 12px b;letter-spacing:.7px;color:#ffd27d}
+.stTier{margin:12px 0 6px;font:700 12px b;letter-spacing:1.1px;color:#8cb8d8;text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.stTier::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.1)}
+.stGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.stCard{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.12);background:rgba(22,28,40,.84);text-align:left;cursor:pointer;color:#eef3fa;transition:border-color .15s,background .15s,transform .12s}
+.stCard:hover{border-color:rgba(255,196,92,.62);background:rgba(32,40,56,.94);transform:translateY(-1px)}
+.stCard.active{border-color:#ffbf52;background:rgba(68,46,18,.52);box-shadow:0 0 0 1px rgba(255,191,82,.35)}
+.stCard.beaten{border-color:rgba(130,235,140,.42)}
+.stCard.boss{border-color:rgba(255,94,76,.48);background:rgba(52,18,22,.62)}
+.stCard.boss.active{border-color:#ff6e54;box-shadow:0 0 0 1px rgba(255,110,84,.4)}
+.stTop{display:flex;justify-content:space-between;align-items:center;font:700 11px b;letter-spacing:.8px;color:#9eb0c6}
+.stCard.boss .stTop{color:#ff9b8c}
+.stName{font:800 16px b;letter-spacing:.5px;color:#fff;display:flex;align-items:center;gap:6px}
+.stSwatch{width:10px;height:10px;border-radius:50%;border:1px solid rgba(255,255,255,.45);display:inline-block;flex:0 0 auto}
+.stRole{font:600 11.5px v;color:#cdd7e4}
+.stDesc{font:400 11px v;color:#93a4ba;line-height:1.3}
+.stMeta{margin-top:auto;padding-top:5px;border-top:1px solid rgba(255,255,255,.08);display:flex;justify-content:space-between;align-items:center;font:700 11px b;letter-spacing:.5px}
+.stStars{color:#ffbf52}.stDone{color:#86f296}
+.stBars{display:grid;grid-template-columns:1fr 1fr;gap:3px 8px;margin-top:4px;padding-top:5px;border-top:1px solid rgba(255,255,255,.07)}
+.stBars.prefBars{margin-top:6px;gap:4px 12px}
+.stBar{display:flex;align-items:center;gap:4px;font:600 10px v;color:#9eb0c6}
+.stBar span{flex:0 0 46px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stBar i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.11);overflow:hidden;display:block}
+.stBar u{display:block;height:100%;border-radius:2px}
+.stBar b{flex:0 0 28px;text-align:right;font:700 9.5px b;color:#d8e4f2}
+.hudStats{font:600 9.5px b;letter-spacing:.35px;color:#9fb4cc;margin-top:1px;white-space:nowrap;opacity:.92}
+.clean .hudStats{display:none!important}
+@media(max-width:720px){.stGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.hudStats{font-size:8.5px}}
+@media(max-width:480px){.stGrid{grid-template-columns:1fr}}
+/* V6.0 Competitive Techniques & Counter Readout */
+#techBtn{border-color:rgba(92,220,255,.5);color:#9eeeff;background:rgba(46,164,218,.14);font-weight:700}
+#techBtn:hover{background:rgba(46,164,218,.28);color:#fff}
+#rt.fam-toproll,#bt.fam-toproll{color:#7ee8ff}
+#rt.fam-hook,#bt.fam-hook{color:#ffbe6b}
+#rt.fam-press,#bt.fam-press{color:#ff8078}
+#rt.fam-def,#bt.fam-def{color:#b69cff}
+#counterHud{position:absolute;top:76px;left:50%;transform:translateX(-50%);z-index:4;padding:4px 12px;border-radius:999px;font:700 12px b;letter-spacing:.6px;pointer-events:none;white-space:nowrap;backdrop-filter:blur(6px);box-shadow:0 6px 20px rgba(0,0,0,.55);transition:opacity .12s}
+#counterHud.adv{background:rgba(12,38,24,.90);border:1.5px solid #6ef09a;color:#c9ffdb}
+#counterHud.dis{background:rgba(46,14,16,.92);border:1.5px solid #ff6b5c;color:#ffd6d1}
+.clean #counterHud,.watching #counterHud{display:none!important}
+@media(max-width:760px){#counterHud{top:62px;font-size:10.5px;padding:3px 9px;max-width:92vw;overflow:hidden;text-overflow:ellipsis}}
+#techModal{width:min(900px,95vw);max-height:88vh;overflow:auto;padding:18px 20px;border:1px solid rgba(92,220,255,.35);background:rgba(11,16,24,.97);color:#eef3fa;border-radius:12px}
+#techModal h2{margin:6px 0 4px;font:800 21px b;letter-spacing:1px;color:#fff}
+.techMatrix{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px;padding:8px 10px;border-radius:8px;background:rgba(24,34,48,.75);border:1px solid rgba(255,255,255,.09);font:600 11.5px v;color:#d6e4f2}
+.techMatrix span{padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1)}
+.techMatrix b{color:#8ef5a8}
+.techTabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.techTabs button{padding:5px 11px;border-radius:6px;border:1px solid rgba(255,255,255,.15);background:rgba(22,30,42,.85);color:#b7c7d9;font:700 11.5px b;letter-spacing:.6px;cursor:pointer}
+.techTabs button.on{border-color:#68d8ff;background:rgba(36,118,162,.35);color:#fff}
+.techGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.techCard{display:flex;flex-direction:column;gap:5px;padding:10px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.11);background:rgba(20,27,39,.86)}
+.techHead{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.techName{font:800 15px b;letter-spacing:.4px;color:#fff}
+.techVi{font:500 11.5px v;color:#9eb2c8}
+.techFam{padding:2px 7px;border-radius:999px;font:700 10px b;letter-spacing:.7px;text-transform:uppercase}
+.techFam.TOPROLL{background:rgba(66,196,255,.16);color:#7ee8ff;border:1px solid rgba(66,196,255,.4)}
+.techFam.HOOK{background:rgba(255,174,66,.16);color:#ffbe6b;border:1px solid rgba(255,174,66,.4)}
+.techFam.PRESS{background:rgba(255,96,86,.16);color:#ff8a80;border:1px solid rgba(255,96,86,.4)}
+.techFam.DEFENSE{background:rgba(164,132,255,.16);color:#c2adff;border:1px solid rgba(164,132,255,.4)}
+.techRow{display:flex;flex-wrap:wrap;align-items:center;gap:5px;font:600 11px v;color:#cddae8}
+.techRow kbd{font:700 11px b;padding:1px 6px;border-radius:4px;background:#101925;border:1px solid #496079;color:#e9f4ff}
+.techGrip{margin-left:auto;font:600 10.5px v;color:#96adc4}
+.techChips{display:flex;flex-wrap:wrap;gap:4px;font:600 10.5px v}
+.techChips .win{padding:1px 6px;border-radius:4px;background:rgba(64,210,116,.15);border:1px solid rgba(86,232,138,.35);color:#9bf5b8}
+.techChips .lose{padding:1px 6px;border-radius:4px;background:rgba(255,92,82,.15);border:1px solid rgba(255,104,94,.35);color:#ffaba4}
+.techBio{font:500 11px v;color:#8cc8e8}
+.techTip{font:400 11px v;color:#a5b6c9;line-height:1.35;border-top:1px solid rgba(255,255,255,.07);padding-top:4px;margin-top:auto}
+@media(max-width:700px){.techGrid{grid-template-columns:1fr}}
 </style>
-<header><strong>GRIP<sup>V6.0</sup></strong><nav><button id="fit">CHỌN TAY & ĐỐI THỦ</button>
+<header><strong>GRIP<sup>V6.0</sup></strong><nav><button id="stageBtn" title="Chọn màn đấu (12 đối thủ · 4 hạng đấu)">MÀN 01/12</button><button id="techBtn" title="Bảng 12 Chiêu Thức & Ma Trận Khắc Chế">CHIÊU THỨC</button><button id="fit">CHỌN TAY & ĐỐI THỦ</button>
 <button id="watch" title="Xem mẫu 3D">▶ MẪU 3D</button>
 <button id="bioBtn" title="Chuyển Da thật → X-Ray → Giải phẫu đầy đủ (B)" aria-pressed="false">GIẢI PHẪU · B</button><button id="themeBtn" class="under" title="Chuyển bối cảnh Đấu trường ngầm / Studio">ĐẤU TRƯỜNG</button><button id="labelBtn" title="Bật/tắt nhãn xương & cơ 3D (6)" aria-pressed="false">NHÃN 3D</button><button id="analysisBtn" title="Bật hoặc tắt hướng lực (Y)" aria-pressed="false">TRỤC LỰC</button>
 <button id="lab" title="T · Đấu tập có hướng dẫn">ĐẤU TẬP</button>
@@ -384,11 +482,11 @@ body.underground .side{text-shadow:0 1px 6px rgba(0,0,0,.85)}
 <button title="G · Cài đặt" id="settings" aria-label="Cài đặt"><svg viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg></button>
 </nav></header>
 <main id="arena"><div id="divider"></div>
-<div class="side"><div class="line"><label id="cpuName">VIKTOR · CPU</label><label id="rs">100%</label></div><div class="meter"><i id="rb"></i></div><div id="enemyBuild" class="build"></div><small id="rt">TAY PHẢI</small></div>
+<div class="side"><div class="line"><label id="cpuName">VIKTOR · CPU</label><label id="rs">100%</label></div><div class="meter"><i id="rb"></i></div><div id="enemyBuild" class="build"></div><div id="enemyStats" class="hudStats"></div><small id="rt">TAY PHẢI</small></div>
 <div class="score"><div id="round">HIỆP 01</div><div id="points"></div><div id="clock523">00:00</div></div>
-<div class="side blue"><div class="line"><label id="yourName">BẠN · P1</label><label id="bs">100%</label></div><div class="meter"><i id="bb"></i></div><div id="myBuild" class="build"></div><small id="bt">TAY PHẢI</small></div>
+<div class="side blue"><div class="line"><label id="yourName">BẠN · P1</label><label id="bs">100%</label></div><div class="meter"><i id="bb"></i></div><div id="myBuild" class="build"></div><small id="bt">TAY PHẢI</small><span id="foulPills"><span id="foulBadge" class="fpill" title="Số lỗi WAF trong hiệp (2 lỗi = thua hiệp)">LỖI <i></i><i></i> <b>0/2</b></span><span id="warnBadge" class="fpill warn" hidden title="Số cảnh cáo xuất phát sớm (2 cảnh cáo = 1 lỗi)">CẢNH CÁO <i></i><i></i> <b>0/2</b></span></span></div>
 <div class="tag" id="tp">01 &nbsp; TOÀN CẢNH</div><div class="tag" id="fp">02 &nbsp; GÓC NHÌN CỦA BẠN</div>
-<div id="bioWarn" hidden></div><div id="replayCue" hidden><b></b><span>XEM LẠI · ½×</span><i><u id="replayBar"></u></i></div>
+<div id="counterHud" hidden></div><div id="bioWarn" hidden></div><div id="foulCard" hidden><div id="foulHead"><span id="foulTag"></span><span id="foulCount"></span></div><div id="foulTitle"></div><div id="foulDesc"></div><div id="foulTip"></div></div><div id="replayCue" hidden><b></b><span>XEM LẠI · ½×</span><i><u id="replayBar"></u></i></div>
 <svg id="rig" aria-hidden="true"><g id="boneOverlay">
 <path id="bones" stroke="#a9e6ff" stroke-width="1.5" stroke-dasharray="5 5"/>
 <circle id="shoulderMark" r="4" fill="#42baff" stroke="white"/><circle id="wristMark" r="4" fill="#42baff" stroke="white"/>
@@ -412,7 +510,7 @@ body.underground .side{text-shadow:0 1px 6px rgba(0,0,0,.85)}
 <div class="numbers"><div>XOAY <b id="rotVal">0°</b></div><div>CUỘN <b id="cupVal">0°</b></div><div>BÁM <b id="gripVal">100%</b></div><div>GÓC <b id="angleVal">0°</b></div><div class="bioCompact">H.SUẤT <b id="effMini">100%</b></div></div>
 <div id="bioPanel"><div id="padBox" title="Vị trí mỏm khuỷu (Olecranon) trên đệm 17.8×17.8 cm"><span id="padDot"></span><span id="padCaption">ĐỆM</span></div><div class="bioMeters"><div class="bmRow"><span>MỎI CẲNG</span><i><u id="pumpBar"></u></i></div><div class="bmRow"><span>XOẮN VAI</span><i><u id="torsionBar"></u></i></div><div class="effRow"><span>HIỆU SUẤT</span><b id="effVal">100%</b></div></div></div></div>
 <div id="demoPanel" hidden><div id="sampleTitle"></div><div id="sampleNote"></div><div id="examples"></div></div>
-<div id="feedback"><small id="phaseTitle"></small><div id="summaryBox" hidden></div><div id="message"></div><button id="replay" hidden>B · XEM LẠI</button></div><button hidden id="pauseText" onclick="pauseGame()">TẠM DỪNG · P ĐỂ TIẾP TỤC</button></main><div id="balance"><i id="needle"></i></div>
+<div id="feedback"><small id="phaseTitle"></small><div id="summaryBox" hidden></div><div id="message"></div><div><button id="replay" hidden>B · XEM LẠI</button><button id="nextStage" hidden>MÀN TIẾP THEO ›</button></div></div><button hidden id="pauseText" onclick="pauseGame()">TẠM DỪNG · P ĐỂ TIẾP TỤC</button></main><div id="balance"><i id="needle"></i></div>
 <aside id="coachBar" hidden>
 <div class="coachInfo"><small id="coachLabel"></small><div id="coachTitle"></div><div id="coachDesc"></div></div>
 <div class="coachAction"><div id="coachKeys"></div><div id="coachHint" aria-live="polite"></div><div class="track"><i id="coachFill"></i></div></div>
@@ -426,8 +524,21 @@ body.underground .side{text-shadow:0 1px 6px rgba(0,0,0,.85)}
 <div id="courseGrid"></div>
 <div class="row"><button id="matchMode">VỀ THI ĐẤU</button><button id="freeMode">TẬP TỰ DO ↗</button></div>
 </dialog>
+<dialog id="stageModal">
+<div class="row"><strong>GIẢI ĐẤU GRIP · 12 MÀN</strong><small id="stageProgress">ĐÃ HẠ 0/12</small><button id="stageClose" aria-label="Đóng">✕</button></div>
+<h2>CHỌN MÀN ĐẤU &amp; ĐỐI THỦ</h2>
+<p class="stSub">Mỗi màn chơi sở hữu đối thủ riêng với ngoại hình, gương mặt có biểu cảm trực tiếp, lối đánh và độ khó tăng dần qua 4 hạng đấu.</p>
+<div id="stageList"></div>
+</dialog>
+<dialog id="techModal">
+<div class="row"><strong>BÁCH KHOA VẬT TAY · WAF / EAST VS WEST</strong><small id="techCount" style="color:#8ce8ff">12 KỸ THUẬT THỰC CHIẾN</small><button id="techClose" aria-label="Đóng">✕</button></div>
+<h2>CHIÊU THỨC &amp; MA TRẬN KHẮC CHẾ</h2>
+<div class="techMatrix"><span><b>TOPROLL</b> &gt; Hook sâu / Đánh ngang</span><span><b>LOW-HAND</b> &gt; Posting Toproll</span><span><b>HIGH HOOK</b> &gt; Toproll</span><span><b>PRESS</b> &gt; King’s Move &amp; Hook sâu</span><span><b>DRAG HOOK</b> &gt; Press</span></div>
+<div class="techTabs" id="techTabs"></div>
+<div class="techGrid" id="techGrid"></div>
+</dialog>
 <dialog id="help"><button style="float:right" onclick="help.close()">✕</button><h2>PHÍM CHƠI <b>/ V6.0 · ANATOMY PRO</b></h2>
-Bạn mặc áo xanh. Nhấn <b>Space</b>, chờ GO rồi giữ kỹ thuật. Đẩy vạch trắng về phía xanh. Thắng 2 hiệp để thắng trận. Thả phím để hồi sức.
+Bạn mặc áo xanh. Nhấn <b>Space</b>, chờ GO rồi giữ kỹ thuật. Đẩy vạch trắng về phía xanh. Thắng 2 hiệp để thắng trận. Thả phím để hồi sức. <button type="button" onclick="help.close();openTechModal()" style="margin-left:6px;padding:3px 9px;border-radius:5px;border:1px solid #5cd6ff;background:#10293a;color:#9eeeff;font:700 11.5px b;cursor:pointer">BẢNG 12 CHIÊU THỨC &amp; KHẮC CHẾ ›</button>
 <h3>Nâng cấp giải phẫu & Cơ sinh học V6.0</h3>
 <p><b>Chế độ giải phẫu 3 tầng (<kbd>B</kbd>)</b>: Chuyển mượt giữa <b>Da thật</b> → <b>X-Ray bán trong suốt</b> (nhìn xuyên da thấy xương, cơ, dây chằng) → <b>Giải phẫu đầy đủ + Nhãn 3D</b> (hoặc bật/tắt nhãn bất cứ lúc nào bằng <kbd>6</kbd>).<br>
 <b>Cấu trúc xương chuẩn y học</b>: Tách biệt <b>Xương trụ (Ulna)</b> cố định gắn mỏm khuỷu <b>Olecranon</b> khỏi <b>Xương quay (Radius)</b> xoay vắt chéo chữ X khi đánh Pronation (Toproll), kèm <b>Màng gian cốt</b>, <b>8 xương cổ tay (Carpals)</b> theo cung cổ tay, <b>Đai vai (Clavicle/Scapula)</b> và 6 nhóm cơ chủ vận (có <b>Cơ sấp tròn Pronator Teres</b> và <b>Cơ cánh tay quay Brachioradialis</b>).<br>
@@ -469,7 +580,7 @@ Hai tay bắt ở giữa, cổ tay thẳng, tay còn lại bám chốt. Ra lực
 <a target="_blank" href="https://www.waf-armwrestling.com/wp-content/uploads/2026/10/2026-WAF-Rules.pdf">Luật WAF 2026, mục 5–8</a> · <a target="_blank" href="https://voaarmwrestling.com/blogs/training/toproll-technique-and-exercises">VOA Toproll</a> · <a target="_blank" href="https://voaarmwrestling.com/blogs/training/press-and-side-pressure-exercises">VOA Press</a>
 </dialog>
 <dialog id="prefs"><button id="cross" style="float:right" aria-label="Đóng">✕</button><h2>THIẾT LẬP TRẬN ĐẤU</h2><label class="row">Dáng tay của bạn<select id="armShape"><option>Cân bằng</option><option>Cẳng tay ngắn</option><option>Cẳng tay dài</option><option>Bàn tay to</option><option>Ngón tay dài</option></select></label><div id="mine" class="brief"></div><label class="row">Tay đấu<select id="armPick"><option>Tay phải</option><option>Tay trái</option></select></label>
-<label class="row">Đối thủ<select id="cpuPick"><option>Viktor · Linh hoạt</option><option>Kai · Toproll nhanh</option><option>Bruno · Hook bền sức</option><option>Alex · Flop Press</option><option>Minh · Cẳng tay ngắn</option><option>Leon · Cẳng tay dài</option><option>Atlas · Bàn tay to</option><option>Ren · Ngón tay dài</option></select></label>
+<label class="row">Đối thủ<select id="cpuPick"><option>Màn 01 · Viktor · Linh hoạt</option><option>Màn 02 · Kai · Toproll nhanh</option><option>Màn 03 · Bruno · Hook bền sức</option><option>Màn 04 · Alex · Flop Press</option><option>Màn 05 · Minh · Cẳng tay ngắn</option><option>Màn 06 · Leon · Cẳng tay dài</option><option>Màn 07 · Atlas · Bàn tay to</option><option>Màn 08 · Ren · Ngón tay dài</option><option>Màn 09 · Sergei · Búa Thép</option><option>Màn 10 · Marcus · Vua Đai</option><option>Màn 11 · Takeshi · Xích Long</option><option>Màn 12 · Titan · Đế Vương (BOSS)</option></select></label>
 <div id="theirs" class="brief"></div><label class="row">Thế nắm CPU<select id="cpuHold"><option>Theo đối thủ</option><option>Tiêu chuẩn</option><option>Cao</option><option>Sâu</option><option>Thấp</option><option>Mở</option></select></label>
 <label class="row">Độ khó<select id="difficulty"><option value=".78">Dễ</option><option value="1" selected>Vừa</option><option value="1.17">Khó</option></select></label><label class="row">Thế nắm của bạn<select id="grip"><option>Tiêu chuẩn</option><option>Nắm cao · Toproll</option><option>Nắm sâu · Hook</option><option>Nắm thấp · Chop</option><option>Nắm mở · Phòng thủ</option></select></label><label class="row">Điều khiển<select id="easyKeys"><option>Đầy đủ · 16 phím</option><option>Cơ bản · Q W E S</option></select></label>
 <label class="row">Bối cảnh ánh sáng<select id="themePick"><option value="underground" selected>Đấu trường ngầm (UE5)</option><option value="studio">Studio Clean</option></select></label>
@@ -772,8 +883,8 @@ function skinArm(parent,color,active){
  const {dirs,vertex,commit,geometry,material}=skinSurface(parent,color,n,upper+lower+hinge+1)
  const U=V(),F=V(),X=V(),Z=V(),W=V(),armStart=V(),endU=V(),startF=V(),center=V(),zAxis=V(),at=V(),p1=V(),p2=V(),upV=V(),A=V(),B=V()
  const turnW=new T.Quaternion(),spinQ=new T.Quaternion(),identQ=new T.Quaternion()
- const _normV=V(),_nrm=V()
- return (a,e,h,load,roll,press,cup,frame,fibre,pump=0,wristCrack=0,sweat=0,pulse=0)=>{
+ const _normV=V(),_nrm=V(),_hx=V(),_hz=V(),_off=V(),_vc=V()
+ return (a,e,h,load,roll,press,cup,frame,fibre,pump=0,wristCrack=0,sweat=0,pulse=0,wristBulk=1)=>{
  const pull=fibre?.pull??load,push=fibre?.push??press,flex=fibre?.flex??load,extend=fibre?.extend??load
  const safePump=clamp(pump,0,1)
  const crack=clamp(wristCrack,0,1)
@@ -799,32 +910,33 @@ function skinArm(parent,color,active){
  let upLen=a.distanceTo(e),loLen=e.distanceTo(h)
  const bend=clamp(turn/2.4),bendWidth=Math.min(.098,.33*upLen,.35*loLen,.065*Math.tan(turn*.47))
  // Seamless shoulder root tucked cleanly inside the sleeveless tank socket (eliminates sphere/cylinder seam!)
- armStart.copy(a).addScaledVector(U,-.026)
+ armStart.copy(a).addScaledVector(U,-.028)
  endU.copy(e).addScaledVector(U,-bendWidth);startF.copy(e).addScaledVector(F,bendWidth)
  for(let j=0;j<=upper;j++){
   let t=j/upper,f=t*(1-bendWidth/Math.max(.001,upLen))
   center.lerpVectors(armStart,endU,t)
-  // Muscular athletic taper: sculpted 3-head deltoid cap -> peaked biceps/triceps/brachialis -> lean distal humerus
-  let base=.0545+.027*(1-t)**1.22+.008*bell(f,.46,.22)
-  let dome=t<.14?Math.sin((t/.14)*Math.PI*.5)*.44+.56:1
+  // Heavyweight arm-wrestler upper arm: dense 3-head deltoid cap -> thick biceps/brachialis/triceps horseshoe -> strong distal humerus
+  let base=.0620+.031*(1-t)**1.18+.011*bell(f,.48,.24)
+  let dome=t<.14?Math.sin((t/.14)*Math.PI*.5)*.40+.60:1
   for(let i=0;i<n;i++){
    let [x,z]=dirs[i],front=Math.max(0,z),rear=Math.max(0,-z)
-   let latGroove=bell(z,.06,.145)*Math.abs(x)*bell(f,.54,.24)
-   // 3-head deltoid fullness + crisp deltoid-to-brachialis insertion valley
-   let deltCap=(.031+.0055*load)*bell(f,.165,.148)*(.78+.42*x*x+.20*front+.12*rear)
-   let deltInsert=bell(f,.36,.062)*Math.abs(x)
-   let biceps=(.020+.027*pull+.0085*bend)*bell(f,.57-.07*bend-.022*pull,.175-.022*pull)*front**1.58
-   let triceps=(.017+.022*push+.0065*load)*bell(f,.47,.195)*rear*(.78+.38*x*x)
-   let brachialis=(.0095+.0125*pull)*bell(f,.70,.145)*x*x
-   let cephVein=bell(x,.32+.05*Math.sin(f*9),.056)*bell(z,.86,.24)*bell(f,.56,.25)*(.68+.98*load+.60*safePump)*vPulse
-   let r=(base+deltCap+(biceps+triceps+brachialis-(.0064+.0018*load)*latGroove-(.0044+.0014*load)*deltInsert)*Math.min(1,4.5*(1-t)))*dome+.0027*cephVein
-   let rx=r*(.94+.08*bell(f,.18,.15)),rz=r*(1.06-.04*t)
-   let holeAO=t<.15?.09*(1-t/.15):0
-   let shade=1.015-holeAO-.115*latGroove*(.55+load)-.088*deltInsert*(.85+.35*load)-.088*front*t**3.5-.062*cephVein
-   vertex(j,i,center,X,Z,x*rx,z*rz,shade,.040*load+.026*pull+.018*safeSweat,cephVein*.95)
+   let latGroove=bell(z,.05,.135)*Math.abs(x)*bell(f,.54,.24)
+   // Thick 3-head deltoid cap + sculpted V-insertion valley
+   let deltCap=(.0375+.0070*load)*bell(f,.17,.165)*(.82+.46*x*x+.24*front+.16*rear)
+   let deltInsert=bell(f,.37,.058)*Math.abs(x)
+   // Full rounded biceps peak + thick lateral brachialis + horseshoe triceps mass
+   let biceps=(.0265+.030*pull+.010*bend)*bell(f,.55-.07*bend-.022*pull,.195-.020*pull)*front**1.42
+   let triceps=(.0235+.026*push+.008*load)*bell(f,.46,.215)*rear*(.84+.44*x*x)
+   let brachialis=(.0140+.0155*pull)*bell(f,.68,.165)*x*x
+   let cephVein=bell(x,.32+.05*Math.sin(f*9),.054)*bell(z,.86,.24)*bell(f,.56,.26)*(.76+1.02*load+.65*safePump)*vPulse
+   let r=(base+deltCap+(biceps+triceps+brachialis-(.0074+.0022*load)*latGroove-(.0054+.0018*load)*deltInsert)*Math.min(1,4.5*(1-t)))*dome+.0030*cephVein
+   let rx=r*(.99+.08*bell(f,.19,.16)),rz=r*(1.07-.03*t)
+   let holeAO=t<.15?.10*(1-t/.15):0
+   let shade=1.02-holeAO-.125*latGroove*(.58+load)-.098*deltInsert*(.88+.35*load)-.088*front*t**3.5-.068*cephVein
+   vertex(j,i,center,X,Z,x*rx,z*rz,shade,.042*load+.028*pull+.018*safeSweat,cephVein*.95)
   }
  }
- // Crisp, bony athletic elbow: sharp Olecranon tip + medial/lateral epicondyles + clean cubital skin fold
+ // Full muscular elbow joint (no skinny pinch): defined Olecranon tip + epicondyles + clean cubital skin fold
  for(let j=1;j<=hinge;j++){
   let t=j/hinge
   zAxis.copy(Z).applyAxisAngle(X,turn*t)
@@ -832,22 +944,26 @@ function skinArm(parent,color,active){
   for(let i=0;i<n;i++){
    let [x,z]=dirs[i],peak=Math.sin(t*Math.PI),inside=Math.max(z,0)
    let olecTip=bell(z,-1,.27)*bell(x,0,.44)*peak
-   let epiBump=bell(Math.abs(x),.92,.22)*bell(z,-.15,.42)*peak*.0048
+   let epiBump=bell(Math.abs(x),.92,.22)*bell(z,-.15,.42)*peak*.0056
    let fold=inside**2*peak
-   let r=.054+.0115*olecTip+epiBump-.0135*fold*bend
+   let r=.0595+.0118*olecTip+epiBump-.0138*fold*bend
    at.copy(center)
    if(inside>0){
-    let shift=.054*inside*Math.tan(turn*.5)
+    let shift=.0595*inside*Math.tan(turn*.5)
     let shrink=Math.min(1,shift/Math.max(.001,bendWidth))
-    p1.copy(endU).addScaledVector(Z,.054*z);p2.copy(startF).addScaledVector(W,.054*z)
+    p1.copy(endU).addScaledVector(Z,.0595*z);p2.copy(startF).addScaledVector(W,.0595*z)
     at.copy(center).addScaledVector(zAxis,z*r).lerp(p1.lerp(p2,t),shrink).addScaledVector(zAxis,-z*r)
    }
-   let creaseDark=.24*fold*(.85+.3*bend)+.095*inside
-   let shade=1.0-creaseDark+.040*olecTip
-   vertex(upper+j,i,at,X,zAxis,r*x*.96,r*z,shade,.058*peak+.042*fold+.048*olecTip,0)
+   let creaseDark=.25*fold*(.85+.3*bend)+.095*inside
+   let shade=1.0-creaseDark+.042*olecTip
+   vertex(upper+j,i,at,X,zAxis,r*x*.98,r*z,shade,.058*peak+.042*fold+.048*olecTip,0)
   }
  }
- if(active)upV.set(0,1,0).applyQuaternion(frame.quaternion);else upV.copy(F)
+ if(active){
+  upV.set(0,1,0).applyQuaternion(frame.quaternion)
+  _hx.set(1,0,0).applyQuaternion(frame.quaternion)
+  _hz.set(0,0,1).applyQuaternion(frame.quaternion)
+ }else upV.copy(F)
  turnW.setFromUnitVectors(F,upV)
  const len=loLen-bendWidth
  // Clamped Forearm Pump: realistic vascular/muscular swell (+15% max) without ballooning forearm proportions
@@ -863,21 +979,22 @@ function skinArm(parent,color,active){
    center.addScaledVector(F,dist*k**3).addScaledVector(upV,.002-dist*k**3)
   }
   let angle=-roll*(t*t*(3-2*t))*.98,co=Math.cos(angle),si=Math.sin(angle)
-  // Muscular arm-wrestler forearm taper: dense proximal brachioradialis/flexors tapering cleanly to dense wrist
-  let base=.0555+.0150*Math.sin(Math.PI*Math.pow(t,.70))-.0175*t
-  if(!active)base-=.0045*clamp((t-.62)/.38)
-  let peak=bell(t,.23,.235)*Math.min(1,t*6.5)
+  // Pro arm-wrestler forearm mass: smooth organic flow from elbow into dense brachioradialis/flexor bellies tapering to lean oval wrist
+  const offScale=active?1:.76
+  let base=(.0595+.0155*Math.sin(Math.PI*Math.pow(t,.74))-.0225*t)*(active?1+(wristBulk-1)*(.55+.45*t):1)
+  if(!active)base-=.0035*clamp((t-.62)/.38)
+  let peak=bell(t,.29,.28)*Math.min(1,t*3.6)*offScale
   for(let i=0;i<n;i++){
    let [x,z]=dirs[i],u=x*co+z*si,v=z*co-x*si
-   // Prominent diagonal Brachioradialis ridge & defined flexor/extensor bellies
-   let ridge=bell(x,.72-.76*t,.20)*Math.max(0,z+.24)
-   let flexor=Math.max(z,0)*(.0114+.0195*flex+.0062*Math.max(0,cup))*pumpSwell
-   let extensor=Math.max(-z,0)*(.0076+.0145*extend)
-   let ulnaBorder=bell(x,-.86,.18)*bell(z,-.42,.34)*bell(t,.52,.36)*.0032
-   let groove=bell(x,-.10+.22*t,.115)*Math.max(0,z)*bell(t,.36,.24)
+   // Bold diagonal Brachioradialis ridge & dense flexor/extensor bellies
+   let ridge=bell(x,.72-.76*t,.22)*Math.max(0,z+.26)
+   let flexor=Math.max(z,0)*(.0128+.0205*flex+.0065*Math.max(0,cup))*pumpSwell
+   let extensor=Math.max(-z,0)*(.0088+.0155*extend)
+   let ulnaBorder=bell(x,-.86,.18)*bell(z,-.42,.34)*bell(t,.52,.36)*.0034
+   let groove=bell(x,-.10+.22*t,.12)*Math.max(0,z)*bell(t,.38,.25)
    // Distal wrist tendons (FCR / Palmaris Longus / FCU) pop sharply during Cup, Flex, or Wrist Crack / Flop-Press
    let wristZone=bell(t,.80,.18)*Math.max(0,z-.08)
-   let tendonStr=(.62+flex+.58*Math.max(0,cup)+1.02*crack)*vPulse
+   let tendonStr=(.68+flex+.62*Math.max(0,cup)+1.05*crack)*vPulse
    let tendon=wristZone*(bell(x,-.22,.10)+bell(x,.06,.085)+bell(x,.34,.10))*tendonStr
    let cupCrease=bell(t,.93,.032)*Math.max(0,z)*clamp(cup,0,1)
    let crackCrease=bell(t,.92,.038)*Math.max(0,-z)*crack
@@ -888,20 +1005,27 @@ function skinArm(parent,color,active){
    let vein1=bell(x,vPath1,.052)*Math.max(0,z+.25)*bell(t,.54,.35)
    let vein2=bell(x,vPath2,.046)*Math.max(0,z+.10)*bell(t,.46,.29)
    let vein3=bell(x,vPath3,.048)*bell(z,.22,.42)*bell(t,.58,.30)
-   let veinBoost=(.78+.90*load+1.22*safePump)*vPulse
-   let veinAmt=clamp((vein1+vein2*.94+vein3*.80)*veinBoost,0,1.80)
-   let ulnarStyloid=bell(t,.90,.048)*bell(x,-.86,.22)*bell(z,-.32,.34)*.0042
-   let radStyloid=bell(t,.90,.048)*bell(x,.84,.22)*bell(z,.12,.34)*.0032
-   let r=base+peak*(flexor+extensor+.0068*x*x+.0148*ridge-(.0044+.0014*safePump)*groove)+ulnaBorder+.0038*tendon+.0035*veinAmt+.0036*flex*bell(t,.44,.16)*ridge+ulnarStyloid+radStyloid-.0020*(cupCrease+crackCrease)
-   if(active){
-    const tail=clamp((t-.68)/.24),inside=clamp((t-.95)/.05)
-    r+=(.0415+.036*(1-t)-.001*load*(1-t)-r)*tail*tail*(3-2*tail)
-    r-=.0024*inside
+   let veinBoost=(.84+.95*load+1.25*safePump)*vPulse
+   let veinAmt=clamp((vein1+vein2*.94+vein3*.80)*veinBoost,0,1.85)
+   let ulnarStyloid=bell(t,.90,.048)*bell(x,-.86,.22)*bell(z,-.32,.34)*.0044
+   let radStyloid=bell(t,.90,.048)*bell(x,.84,.22)*bell(z,.12,.34)*.0034
+   let r=base+peak*(flexor+extensor+.0066*x*x+.0158*ridge-(.0048+.0014*safePump)*groove)+ulnaBorder+.0038*tendon+.0036*veinAmt+.0036*flex*bell(t,.44,.16)*ridge*offScale+ulnarStyloid+radStyloid-.0020*(cupCrease+crackCrease)
+   let ovalZ=1-.14*t
+   let shade=1.02-.095*Math.max(0,z)*(1-t)**5-.108*groove*(.52+flex+.28*safePump)-.074*(cupCrease+crackCrease)+.064*tendon+.034*(ulnarStyloid+radStyloid)*180+.036*veinAmt
+   let flush=.038*load+.072*safePump*peak+.024*bell(t,.08,.10)+.098*crack*wristZone+.020*safeSweat
+   if(active&&t>.60){
+    const tail=clamp((t-.60)/.33),tw=tail*tail*(3-2*tail),inside=clamp((t-.95)/.05)
+    _off.copy(A).multiplyScalar(u*r).addScaledVector(B,v*r*ovalZ)
+    const px=_off.dot(_hx),pz=_off.dot(_hz),py=_off.dot(upV)
+    const flare=(1-t)*(.030-.001*load)
+    const rxT=.0292+flare-.0018*inside,rzT=.0372+flare*1.12-.0018*inside
+    const em=Math.max(.001,Math.hypot(px/rxT,pz/rzT))
+    const bx=px+(px/em-px)*tw,bz=pz+(pz/em-pz)*tw
+    _vc.copy(center).addScaledVector(upV,py*(1-tw))
+    vertex(upper+hinge+j,i,_vc,_hx,_hz,bx,bz,shade,flush,veinAmt)
+   }else{
+    vertex(upper+hinge+j,i,center,A,B,u*r,v*r*ovalZ,shade,flush,veinAmt)
    }
-   let ovalZ=1-.15*t+(active?.15*t*clamp((t-.72)/.24):0)
-   let shade=1.015-.095*Math.max(0,z)*(1-t)**5-.102*groove*(.50+flex+.28*safePump)-.072*(cupCrease+crackCrease)+.062*tendon+.032*(ulnarStyloid+radStyloid)*180+.034*veinAmt
-   let flush=.036*load+.070*safePump*peak+.024*bell(t,.08,.10)+.095*crack*wristZone+.020*safeSweat
-   vertex(upper+hinge+j,i,center,A,B,u*r,v*r*ovalZ,shade,flush,veinAmt)
   }
  }
  commit(active?[upper,upper+hinge,.093+Math.max(-.004,e.y-.168)]:null,null)
@@ -909,7 +1033,9 @@ function skinArm(parent,color,active){
   const norm=geometry.attributes.normal,attr=geometry.attributes.position
   for(let i=0;i<n;i++)for(let j=0;j<=3;j++){
    let k=(upper+lower+hinge-j)*n+i
-   _normV.fromBufferAttribute(attr,k).sub(h);_normV.addScaledVector(upV,-_normV.dot(upV)).normalize()
+   _normV.fromBufferAttribute(attr,k).sub(h)
+   const ndx=_normV.dot(_hx)/(.0292*.0292),ndz=_normV.dot(_hz)/(.0372*.0372)
+   _normV.copy(_hx).multiplyScalar(ndx).addScaledVector(_hz,ndz).normalize()
    _nrm.fromBufferAttribute(norm,k).lerp(_normV,[1,.84,.4,.07][j]).normalize()
    norm.setXYZ(k,_nrm.x,_nrm.y,_nrm.z)
   }
@@ -941,10 +1067,10 @@ function holdPost(parent,skin,nail){
   }
   surf.commit()
  }
- sweep([[0,0,149,1,1,1],[-2,0,124,50,47,.88],[-5,0,93,57,48,1],[-15,1,72,64,44,1],[-32,2,51,69,37,1],[-47,3,31,72,29,1],[-51,4,12,71,21,1],[-51,4,-3,67,17,.93],[-49,4,-16,59,10,.75],[-44,4,-19,1,1,.65]],0)
+ sweep([[0,0,149,1,1,1],[-2,0,124,44,41,.88],[-5,0,93,51,43,1],[-15,1,72,58,40,1],[-32,2,51,62,34,1],[-47,3,31,64,27,1],[-51,4,12,63,20,1],[-51,4,-3,60,16,.93],[-49,4,-16,53,9.5,.75],[-44,4,-19,1,1,.65]],0)
  let digits=[]
  for(let j=0;j<4;j++){
-  let h=[57,20,-16,-49][j],w=[19,19,17.6,15.4][j],end=[3.12,3.29,3.16,2.81][j]
+  let h=[51,18,-14,-44][j],w=[16.8,16.8,15.6,13.6][j],end=[3.12,3.29,3.16,2.81][j]
   let row=(a,r,k,y,b=1)=>[-r*Math.cos(a),h+y,-r*Math.sin(a),w*k,w*k*1.025,b]
   sweep([row(-.56,53,.1,0),row(-.34,55,.91,0),row(-.08,56,1.09,1),row(.16,55,1,1),row(.46,53,.95,0),row(.83,54,1,-2),row(.94,53,.93,-2,.83),row(1.05,53,.98,-3),row(1.48,52,.91,-4),row(1.87,52,.92,-4),row(1.96,51,.86,-4,.86),row(2.08,51,.88,-4),row(end-.39,51,.84,-4),row(end-.22,50,.76,-4),row(end-.08,49,.51,-4),row(end,48,.02,-4)],1)
   let a=end-.35,r=(50+w*.80)*.001
@@ -952,8 +1078,8 @@ function holdPost(parent,skin,nail){
   cap.rotation.y=-a
   digits.push(finger)
  }
- sweep([[-22,15,83,1,1,1],[0,26,74,35,30,.92],[24,38,60,35,30,1],[42,52,42,30,25,1],[54,67,21,25,22,1],[59,76,1,22,21,1],[55,79,-19,20,21,.94],[44,79,-40,20,19,1],[28,76,-58,19,18,1],[14,73,-69,16,16,1],[5,71,-74,10,11,1],[1,70,-75,.1,.1,1]],2)
- dot(base,nail,.018,.078,-.080,.013,.011,.003).rotation.y=-.54
+ sweep([[-22,14,83,1,1,1],[0,23,74,31,27,.92],[24,34,60,31,27,1],[42,46,42,27,23,1],[54,60,21,23,20,1],[59,68,1,20,19,1],[55,71,-19,18,19,.94],[44,71,-40,18,17,1],[28,68,-58,17,16,1],[14,66,-69,14.5,14.5,1],[5,64,-74,9,10,1],[1,63,-75,.1,.1,1]],2)
+ dot(base,nail,.018,.070,-.080,.012,.010,.003).rotation.y=-.54
  return pressure=>digits.forEach((o,i)=>{o.rotation.y=-(.018+.004*i)*pressure})
 }
 
@@ -1007,14 +1133,18 @@ const Grip522=(()=>{
    if(h)for(let i=0;i<size;i+=3){p[i]=-p[i];p[i+1]=-p[i+1]}
   }
   // Both surfaces follow the same continuous spatial field at the interface.
-  const one=physique(0),two=physique(1)
-  if(one>=3||two>=3)for(let i=0;i<raw.length;i+=3){
+  const b0=bioStats(0),b1=bioStats(1)
+  const bulk0=clamp((b0.gripStr-1)*.52+(b0.wristStr-1)*.18,-.035,.145)
+  const bulk1=clamp((b1.gripStr-1)*.52+(b1.wristStr-1)*.18,-.035,.145)
+  const ext0=clamp((b0.fingerLen-1)/.18,-.28,1.15)
+  const ext1=clamp((b1.fingerLen-1)/.18,-.28,1.15)
+  if(Math.abs(bulk0)>1e-3||Math.abs(bulk1)>1e-3||Math.abs(ext0)>1e-3||Math.abs(ext1)>1e-3)for(let i=0;i<raw.length;i+=3){
     const x=raw[i],y=raw[i+1],z=raw[i+2],t=Math.min(1,Math.max(0,(z+128)/88)),a=t*t*(3-2*t)
     const u=Math.min(1,Math.max(0,.5+(x-y*.54)/92)),b=u*u*(3-2*u)
-    const w=.125*a*((one===3?b:0)+(two===3?1-b:0))
-    const side=y>0?1:-1,tip=side>0?one:two
-    const extension=tip===4?a*Math.min(1,Math.max(0,(Math.abs(y)-7)/41))**2:0
-    raw[i]=x*(1+w)-side*extension*(6.7-.062*x*side)
+    const w=a*(bulk0*b+bulk1*(1-b))
+    const side=y>0?1:-1,extVal=side>0?ext0:ext1
+    const extension=extVal?extVal*a*Math.min(1,Math.max(0,(Math.abs(y)-7)/41))**2:0
+    raw[i]=x*(1+w)-side*extension*(6.4-.062*x*side)
     raw[i+1]=y*(1+w);raw[i+2]=z*(1+.76*w)
   }
   gap=0
@@ -1052,7 +1182,7 @@ const Grip522=(()=>{
    coef[h*5+j]=clamp((-.79+.88*pull+.15*hold+kn+.25)/.61,-1,1)
   }
   coef[10]=high;coef[11]=2*hold-1
-  const variant=physique(0)*10+physique(1);if(shape===variant&&coef.every((v,i)=>Math.abs(v-prev[i])<.0001))return
+  const variant=lesson>=0||demo?-1:buildId*100+profile;if(shape===variant&&coef.every((v,i)=>Math.abs(v-prev[i])<.0001))return
   shape=variant;prev.set(coef);revision++
   limit=1
   while(!place(limit)){
@@ -1100,9 +1230,10 @@ const Grip522=(()=>{
   const shell=new T.Mesh(g,mat)
   shell.userData.dermis=true;shell.frustumCulled=false;shell.castShadow=shell.receiveShadow=true;root.add(shell)
 
-  // Taper only the open wrist edge into the carpal joint.
+  // Taper the open wrist edge smoothly from carpal base into an anatomical oval wrist (matches skinArm & fighter scale).
+  const HS=1.10,cx=.046*HS,cz=.021*HS
   const endRows=[]
-  for(let i=0;i<size;i+=3)if(origin[i+2]<-78)endRows.push(i)
+  for(let i=0;i<size;i+=3)if(origin[i+2]<-72)endRows.push(i)
   let cached=-1
   function wristSkin(hand,e,h,load,sweat=0){
    const safeSweat=clamp(sweat,0,1)
@@ -1120,22 +1251,24 @@ const Grip522=(()=>{
    if(cached===revision)return
    cached=revision
    const arr=xyz.array
-   for(let i=0;i<size;i+=3){arr[i]=-.001*s*points[i+1];arr[i+1]=.001*points[i+2];arr[i+2]=-.001*s*points[i]}
+   for(let i=0;i<size;i+=3){arr[i]=-.001*HS*s*points[i+1];arr[i+1]=.001*HS*points[i+2];arr[i+2]=-.001*HS*s*points[i]}
    for(const i of endRows){
-    const z=-origin[i+2],u=clamp((z-78)/36),w=u*u*(3-2*u)
-    const x0=.038+.00025*(z-78),z0=.008+.00027*(z-78)+.000004*(z-78)**2
-    const dx=arr[i]-x0,dz=arr[i+2]-z0,mag=Math.max(.001,Math.hypot(dx,dz))
-    const r=.041-.00031*Math.max(0,z-119)
-    arr[i]+=(.046+dx*r/mag-arr[i])*w
-    arr[i+2]+=(.021+dz*r/mag-arr[i+2])*w
-    arr[i+1]+=.00062*Math.max(0,z-120)
+    const z=-origin[i+2],u=clamp((z-72)/42),w=u*u*(3-2*u)
+    const x0=(.038+.00025*(z-78))*HS,z0=(.008+.00027*(z-78)+.000004*(z-78)**2)*HS
+    const dx=arr[i]-x0,dz=arr[i+2]-z0
+    const taper=Math.max(0,z-119)
+    const rx=.0292-.00022*taper,rz=.0372-.00026*taper
+    const em=Math.max(.001,Math.hypot(dx/rx,dz/rz))
+    arr[i]+=(cx+dx/em-arr[i])*w
+    arr[i+2]+=(cz+dz/em-arr[i+2])*w
+    arr[i+1]+=.00062*HS*Math.max(0,z-120)
    }
    xyz.needsUpdate=true;g.computeVertexNormals()
    const normal=g.attributes.normal,v=V(),rad=V()
    for(const i of endRows){
     const t=clamp((-origin[i+2]-98)/16)
     if(t<=0)continue
-    rad.set(arr[i]-.046,0,arr[i+2]-.021).normalize()
+    rad.set((arr[i]-cx)/(.0292*.0292),0,(arr[i+2]-cz)/(.0372*.0372)).normalize()
     v.fromBufferAttribute(normal,i/3).lerp(rad,t).normalize()
     normal.setXYZ(i/3,v.x,v.y,v.z)
    }
@@ -1219,6 +1352,8 @@ if(renderer.isWebGLRenderer){
 const fillLight=light(0x6382a6,-2.4,2.2,2.6,.24)
 const rimLight=light(0x7ed0ff,2.95,2.25,1.45,1.88)
 const bounceLight=light(0xc87d4a,-.15,-1.35,.20,.56)
+const faceLight=renderer.isWebGLRenderer?new T.PointLight(0xffe0be,1.55,2.9,1.45):null
+if(faceLight){faceLight.position.set(-.48,.96,.04);scene.add(faceLight)}
 function applyQuality(q){
  quality=clamp(q|0,0,2)
  try{localStorage.setItem('grip-quality-v6',String(quality))}catch{}
@@ -1848,10 +1983,10 @@ function refereeStrap(parent){
  const phi=.43,arc=2*(Math.PI-.39)
  for(let side of [1,-1]){
   for(let j=0;j<=n;j++){
-   const a=side*(j/n-.5)*arc,co=Math.cos(a),si=Math.sin(a)
-   const x=side*(.046+.044*Math.cos(phi)*co-.045*Math.sin(phi)*si)
-   const z=side*(.021+.044*Math.sin(phi)*co+.045*Math.cos(phi)*si)
-   path.push([x,-.104+.013*Math.pow(Math.abs(a)/(arc/2),6)*Math.sign(a),z])
+   const a=side*(j/n-.5)*arc,ang=a+phi
+   const x=side*(.0506+.0335*Math.cos(ang))
+   const z=side*(.0231+.0415*Math.sin(ang))
+   path.push([x,-.114+.014*Math.pow(Math.abs(a)/(arc/2),6)*Math.sign(a),z])
   }
  }
  // The two traversals pass above and below one another between the wrists.
@@ -1871,7 +2006,7 @@ function refereeStrap(parent){
  g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(tint,3))
  g.setIndex(indices);g.computeVertexNormals()
  const fabric=new T.Mesh(g,new T.MeshStandardMaterial({side:T.DoubleSide,vertexColors:true,roughness:.93}));root.add(fabric)
- const clasp=group(root,.0875,-.104,.0405);clasp.rotation.y=-phi
+ const clasp=group(root,.0815,-.114,.0404);clasp.rotation.y=-phi
  for(const d of [-1,1]){
   box(clasp,0x292e38,0,.013*d,0,.006,.004,.033)
   box(clasp,0x292e38,0,0,.014*d,.006,.026,.004)
@@ -1899,48 +2034,149 @@ let torso=mesh(body,new T.LatheGeometry([[.194,-.46],[.214,-.4],[.212,-.29],[.23
 torso.castShadow=torso.receiveShadow=true
 let pelvis=ball(p,black,0,0,0,.231,.166,.174)
 let legs=[-1,1].map(i=>{
- // Smoothly contoured chest pectorals flush with torso (no oversized shiny spheres!)
- let pec=ball(body,shirtMat,.112*i,.008,-.114,.148,.104,.078)
+ // Muscular chest pectorals flush with torso supporting fuller deltoids
+ let pec=ball(body,shirtMat,.115*i,.012,-.114,.156,.110,.084)
  let thigh=limb(p,black,muscle),calf=limb(p,skin,fore)
  let knee=ball(p,skin,0,0,0,.089,.085,.091)
  let shoe=ball(p,black,i*.235,-.976,.69+i*.165,.107,.071,.194)
  ball(p,white,i*.235,-1.013,.69+i*.165,.108,.025,.198)
  return (hip,load,drop)=>{
- pec.scale.z=.074+.010*load;pec.rotation.z=i*load*.08
+ pec.scale.z=.080+.012*load;pec.rotation.z=i*load*.08
  let h=hip.clone().add(V(i*.119,0,0)),ankle=shoe.position.clone().add(V(0,.046,.036))
  let bend=V(i*.195+hip.x*.63,-.452-drop*.51,.551+i*.106-drop*.64)
  knee.position.copy(bend);thigh(h,bend,.125,.141);calf(bend,ankle,.081,.088)
  }
 })
 const sm=!cheap?getSkinMaps():null
-const faceMat=new T.MeshStandardMaterial({color:skin,roughness:.68,metalness:0,...(sm?{bumpMap:sm.bump,bumpScale:.0014,roughnessMap:sm.roughMap}:{})});faceMat.userData.dynamicColor=true
+let skinHex=skin,temperament=s>0?'focus':'scowl'
+const faceMat=new T.MeshStandardMaterial({color:skin,roughness:.66,metalness:0,...(sm?{bumpMap:sm.bump,bumpScale:.0014,roughnessMap:sm.roughMap}:{})});faceMat.userData.dynamicColor=true
 const faceFlushCol=new T.Color(s>0?0xd86b58:0xb85242)
+const hairMat=new T.MeshStandardMaterial({color:hair,roughness:.84,metalness:.03});hairMat.userData.dynamicColor=true
+const irisMat=new T.MeshStandardMaterial({color:s>0?0x2b2016:0x3c2718,roughness:.22,metalness:.08});irisMat.userData.dynamicColor=true
+const lipMat=new T.MeshStandardMaterial({color:s>0?0xb87464:0x935648,roughness:.56,metalness:0});lipMat.userData.dynamicColor=true
+const socketMat=new T.MeshStandardMaterial({color:s>0?0xa6735b:0x82523d,roughness:.78,metalness:0});socketMat.userData.dynamicColor=true
+const scleraMat=new T.MeshStandardMaterial({color:0xf8f5ee,emissive:0x24221e,roughness:.20,metalness:0})
+const pupilMat=new T.MeshBasicMaterial({color:0x0a0c10})
+const glintMat=new T.MeshBasicMaterial({color:0xffffff})
+const cavityMat=new T.MeshStandardMaterial({color:0x2b1012,roughness:.92,metalness:0})
+const teethMat=new T.MeshStandardMaterial({color:0xfaf7ef,emissive:0x1c1a16,roughness:.28,metalness:.02})
+const trimMat=new T.MeshStandardMaterial({color:trim,roughness:.68,metalness:.08});trimMat.userData.dynamicColor=true
+const skinMats=[faceMat],shirtMats=[shirtMat]
 cyl(body,faceMat,0,.192,-.034,.106,.203)
 cyl(body,black,0,.155,-.022,.138,.027,.120)
-// Sculpted trapezius ridges bridging neck cleanly down into jersey collar (tense under load/struggle)
-const traps=[-1,1].map(i=>{const tr=ball(body,faceMat,i*.068,.176,-.022,.064,.040,.056);tr.rotation.z=-i*.52;return tr})
+// Thick sculpted trapezius ridges bridging neck cleanly down into jersey collar (tense under load/struggle)
+const traps=[-1,1].map(i=>{const tr=ball(body,faceMat,i*.074,.178,-.020,.074,.048,.064);tr.rotation.z=-i*.50;return tr})
 let emblem=logo(body,'///',-.118,.035,-.205,.112,.060);emblem.rotation.y=Math.PI
-let skull=mesh(head,new T.LatheGeometry([[.01,-.162],[.071,-.15],[.114,-.106],[.128,-.052],[.135,.017],[.139,.089],[.124,.14],[.091,.18],[.052,.198],[0,.204]].map(([x,y])=>new T.Vector2(x,y)),24),faceMat,0,0,0,1,1,1.109)
-ball(head,faceMat,0,-.076,-.062,.103,.084,.095)
-if(s<0)ball(head,hair,0,-.113,-.065,.108,.07,.099)
-dot(head,faceMat,0,.003,-.14,.021,.046,.022).rotation.x=-.32
-dot(head,faceMat,0,-.032,-.156,.026,.018,.021)
-let jaw=dot(head,0x522c26,0,-.085,-.157,.05,.006,.005)
-let teeth=dot(head,0xf0ece0,0,-.084,-.1615,.034,.0032,.0025);teeth.visible=false
-if(s>0){
- ball(head,hair,0,.137,.019,.143,.092,.148)
- for(let i=-3;i<=3;i++)ball(head,hair,i*.033,.171,-.056,.047,.064-Math.abs(i)*.007,.098).rotation.x=.48
-}else ball(head,hair,0,-.067,-.148,.069,.015,.022)
+// Single continuous sculpted human head mesh (cranium, brow ridge, recessed eye sockets, smooth cheekbones, athletic jawline & chin — zero sphere seams!)
+let headGeo=fighter._headGeo
+if(!headGeo){
+ headGeo=new T.SphereGeometry(1,34,26)
+ const pA=headGeo.attributes.position
+ for(let k=0;k<pA.count;k++){
+  const nx=pA.getX(k),ny=pA.getY(k),nz=pA.getZ(k),ax=Math.abs(nx),front=clamp(-nz,0,1)
+  let x=nx*.130,y=ny*.176+.018,z=nz*.146
+  // Athletic jaw & chin taper with subtle mandible corner (zero protruding spheres!)
+  const low=clamp((-ny-.10)/.85)
+  x*=1-.34*Math.pow(low,1.32)
+  x+=Math.sign(nx)*.0075*bell(ax,.74,.24)*bell(ny,-.46,.22)*bell(nz,-.16,.44)
+  z-=.013*bell(ax,0,.28)*bell(ny,-.74,.20)*front
+  // Subtle temple & lower-cheek lean hollowing
+  x*=1-.052*bell(ny,.26,.22)*bell(nz,-.42,.30)-.055*bell(ny,-.34,.17)*bell(nz,-.58,.28)
+  // Chiseled supraorbital brow ridge + recessed orbital eye sockets
+  z-=.011*bell(ny,.24,.10)*bell(ax,.22,.32)*front
+  z+=.016*bell(ax,.34,.14)*bell(ny,.08,.11)*front
+  // Smooth zygomatic cheekbone lift + integrated nasal bridge
+  z-=.0065*bell(ax,.48,.18)*bell(ny,-.08,.13)*front
+  z-=.016*bell(ax,0,.11)*bell(ny,-.03,.17)*front
+  // Natural occiput back of skull
+  z+=.010*bell(ny,.16,.36)*clamp(nz,0,1)
+  pA.setXYZ(k,x,y,z)
+ }
+ headGeo.computeVertexNormals()
+ fighter._headGeo=headGeo
+}
+let skull=mesh(head,headGeo,faceMat,0,0,0,1,1,1)
+const jawRig=group(head,0,-.058,-.058)
+// Sleek chiseled nose (bridge + sculpted tip + subtle nostrils)
+dot(head,faceMat,0,-.002,-.144,.0105,.026,.014).rotation.x=-.24
+dot(head,faceMat,0,-.022,-.154,.0135,.0115,.015)
+const nostrils=[-1,1].map(i=>{
+ const wing=dot(head,faceMat,i*.011,-.026,-.148,.0075,.0065,.0085)
+ dot(head,cavityMat,i*.0065,-.030,-.150,.0038,.0024,.004)
+ return {wing,i}
+})
+// Articulated mouth assembly: cavity, upper/lower clenched teeth, sculpted lips & movable corners
+const mouthCav=dot(head,cavityMat,0,-.062,-.140,.028,.0045,.007)
+const upTeeth=dot(head,teethMat,0,-.058,-.145,.024,.0040,.004);upTeeth.visible=false
+const loTeeth=dot(head,teethMat,0,-.065,-.144,.022,.0036,.004);loTeeth.visible=false
+const upLip=dot(head,lipMat,0,-.055,-.146,.029,.0048,.0065)
+const loLip=dot(head,lipMat,0,-.068,-.144,.025,.0055,.0070)
+const mouthCorners=[-1,1].map(i=>({m:dot(head,lipMat,i*.028,-.061,-.139,.0075,.0040,.0055),i}))
+const furrows=[-1,1].map(i=>{const f=dot(head,socketMat,i*.007,.044,-.145,.0024,.010,.0025);f.visible=false;return f})
+const nasos=[]
+// Expressive eyes seated inside recessed orbital sockets (sclera, iris, pupil, specular glint, sleek lids, 2-segment brows)
 let eyes=[]
 for(let i of [-1,1]){
-dot(head,faceMat,.132*i,0,.006,.024,.047,.031)
-dot(head,faceMat,.06*i,-.022,-.084,.059,.046,.037)
-let eye=dot(head,0xe3cabe,i*.054,.021,-.133,.024,.009,.007)
-let iris=dot(head,hair,i*.051,.021,-.139,.008,.009,.005)
-let brow=dot(head,hair,i*.056,.04,-.132,.042,.009,.012)
-eyes.push({eye,iris,brow,i})
-if(s<0)dot(head,hair,i*.098,-.069,-.062,.027,.083,.065).rotation.x=.48
-else dot(head,hair,.12*i,.08,.022,.021,.056,.08)
+ dot(head,faceMat,.126*i,.004,.006,.019,.040,.024)
+ dot(head,socketMat,.128*i,.003,.001,.010,.024,.012)
+ dot(head,socketMat,i*.044,.024,-.126,.025,.017,.012)
+ const eye=dot(head,scleraMat,i*.044,.024,-.133,.019,.012,.010)
+ const iris=dot(head,irisMat,i*.043,.024,-.142,.0086,.0086,.0032)
+ const pupil=dot(head,pupilMat,i*.043,.024,-.1445,.0043,.0043,.0020)
+ const glint=dot(head,glintMat,i*.043+.0025,.0268,-.1458,.0019,.0019,.0014)
+ const upLid=dot(head,faceMat,i*.044,.0345,-.135,.021,.0072,.010)
+ const loLid=dot(head,faceMat,i*.044,.0145,-.135,.020,.0042,.0085)
+ const browIn=dot(head,hairMat,i*.027,.046,-.142,.019,.0058,.0075)
+ const browOut=dot(head,hairMat,i*.057,.048,-.134,.019,.0052,.0075)
+ eyes.push({eye,iris,pupil,glint,upLid,loLid,browIn,browOut,i})
+}
+// Sleek fitted hairstyles & facial hair (player has clean athletic hair; opponent has 10 swappable hairstyles + 8 beard styles)
+const hairGroups=[],beardGroups=[]
+if(s>0){
+ const hg=group(head)
+ ball(hg,hairMat,0,.132,.016,.132,.082,.142)
+ ball(hg,hairMat,0,.156,-.042,.106,.048,.094).rotation.x=.22
+ for(const i of [-1,1])dot(hg,hairMat,.118*i,.078,.020,.017,.052,.076)
+}else{
+ const mkH=()=>{const g=group(head);g.visible=false;hairGroups.push(g);return g}
+ // 0: Bald (clean)
+ mkH()
+ // 1: Sleek spiky athletic swept (Kai / Ren)
+ {const g=mkH();ball(g,hairMat,0,.128,.016,.131,.080,.142);ball(g,hairMat,0,.158,-.036,.104,.050,.092).rotation.x=.32;for(let i=-2;i<=2;i++)ball(g,hairMat,i*.034,.172,-.044,.032,.042-Math.abs(i)*.005,.068).rotation.x=.46;for(const i of [-1,1])dot(g,hairMat,.118*i,.076,.018,.017,.050,.074)}
+ // 2: Tight military buzzcut (Bruno)
+ {const g=mkH();ball(g,hairMat,0,.114,.014,.132,.088,.146);for(const i of [-1,1])dot(g,hairMat,.119*i,.072,.016,.015,.046,.072)}
+ // 3: Slicked-back hair (Alex)
+ {const g=mkH();ball(g,hairMat,0,.130,.026,.133,.080,.150);ball(g,hairMat,0,.154,.012,.108,.044,.118).rotation.x=-.18;for(const i of [-1,1])dot(g,hairMat,.120*i,.070,.026,.018,.052,.080)}
+ // 4: Neat short fade (Minh)
+ {const g=mkH();ball(g,hairMat,0,.136,.010,.127,.074,.138);ball(g,hairMat,0,.154,-.042,.100,.038,.080).rotation.x=.26}
+ // 5: Long swept rock mane (Leon)
+ {const g=mkH();ball(g,hairMat,0,.126,.030,.136,.086,.154);ball(g,hairMat,0,.028,.114,.116,.122,.058);for(const i of [-1,1])dot(g,hairMat,.120*i,.042,.040,.022,.090,.088)}
+ // 6: Flat-top box crop (Sergei)
+ {const g=mkH();box(g,hairMat,0,.166,-.004,.208,.076,.222);ball(g,hairMat,0,.118,.020,.130,.062,.138);for(const i of [-1,1])dot(g,hairMat,.118*i,.090,.014,.017,.048,.078)}
+ // 7: High-top fade (Marcus)
+ {const g=mkH();cyl(g,hairMat,0,.180,-.006,.104,.108,.114);ball(g,hairMat,0,.128,.010,.120,.052,.128)}
+ // 8: Samurai topknot (Takeshi)
+ {const g=mkH();ball(g,hairMat,0,.120,.022,.132,.082,.148);ball(g,hairMat,0,.186,.100,.042,.048,.054);cyl(g,trimMat,0,.170,.082,.028,.014);for(const i of [-1,1])dot(g,hairMat,.118*i,.066,.022,.017,.050,.076)}
+ // 9: Boss warlord swept silver mane (Titan — sleek sculpted volume, zero puffy balls!)
+ {const g=mkH();ball(g,hairMat,0,.132,.028,.138,.088,.156);ball(g,hairMat,0,.158,-.018,.114,.048,.118).rotation.x=.14;ball(g,hairMat,0,.024,.118,.122,.124,.062);for(const i of [-1,1])dot(g,hairMat,.122*i,.050,.034,.024,.084,.088)}
+
+ const mkB=()=>{const g={up:group(head),lo:group(jawRig)};g.up.visible=g.lo.visible=false;beardGroups.push(g);return g}
+ // 0: Clean shaven
+ mkB()
+ // 1: Full heavyweight beard (Viktor)
+ {const g=mkB();ball(g.lo,hairMat,0,-.042,-.018,.094,.058,.086);ball(g.up,hairMat,0,-.051,-.140,.048,.012,.017);for(const i of [-1,1])dot(g.up,hairMat,i*.088,-.062,-.056,.022,.068,.054).rotation.x=.46}
+ // 2: Handlebar mustache + goatee (Bruno)
+ {const g=mkB();ball(g.up,hairMat,0,-.051,-.142,.046,.011,.017);for(const i of [-1,1])dot(g.up,hairMat,i*.042,-.062,-.136,.011,.021,.012).rotation.z=i*.35;ball(g.lo,hairMat,0,-.052,-.064,.036,.024,.032)}
+ // 3: Light sculpted stubble (Alex)
+ {const g=mkB();ball(g.lo,hairMat,0,-.042,-.030,.084,.040,.074);ball(g.up,hairMat,0,-.052,-.139,.042,.009,.014)}
+ // 4: Sharp goatee (Leon / Ren)
+ {const g=mkB();ball(g.up,hairMat,0,-.051,-.141,.040,.010,.015);ball(g.lo,hairMat,0,-.054,-.068,.032,.028,.030)}
+ // 5: Heavy sculpted warlord beard (Atlas / Sergei / Titan)
+ {const g=mkB();ball(g.lo,hairMat,0,-.052,-.020,.098,.070,.090);ball(g.lo,hairMat,0,-.084,-.048,.066,.046,.054);ball(g.up,hairMat,0,-.051,-.142,.054,.014,.019);for(const i of [-1,1])dot(g.up,hairMat,i*.092,-.062,-.052,.024,.072,.058).rotation.x=.44}
+ // 6: Crisp chinstrap beard (Marcus)
+ {const g=mkB();ball(g.lo,hairMat,0,-.044,-.026,.088,.038,.080);for(const i of [-1,1])dot(g.up,hairMat,i*.088,-.058,-.050,.018,.060,.048).rotation.x=.48}
+ // 7: Samurai mustache + pointed goatee (Takeshi)
+ {const g=mkB();for(const i of [-1,1])dot(g.up,hairMat,i*.031,-.054,-.142,.025,.009,.014).rotation.z=-i*.24;ball(g.lo,hairMat,0,-.060,-.070,.024,.032,.024)}
 }
 const xrayTint=s>0?0x26b6ff:0xff5a3c
 const warmRim=s>0?0xffbfa0:0xe69f7c
@@ -1950,13 +2186,15 @@ const padShadGeo=new T.CircleGeometry(.078,16);padShadGeo.rotateX(-Math.PI/2)
 const padShadow=new T.Mesh(padShadGeo,padShadMat);padShadow.position.set(.069,.0955,.211);padShadow.renderOrder=1;p.add(padShadow)
 let arms=[1,-1].map(i=>{
 const actShirt=i===1?makeClothMat(shirt):shirtMat
+if(i===1)shirtMats.push(actShirt)
 const actCollar=i===1?new T.MeshStandardMaterial({color:0x171d28,roughness:.84,metalness:0}):bandMat
 let armSkin=skinArm(p,skin,i===1),newMesh=p.children.at(-1)
+skinMats.push(newMesh.material)
 // Clean sleeveless athletic jersey shoulder cap seated flush on the torso socket (deltoid emerges seamlessly from skinArm!)
 let sleeve=limb(p,actShirt,[[0,1.06],[.55,1.01],[1,.86]]),sleeveMesh=p.children.at(-1)
 let armhole=limb(p,actCollar,[[0,1.02],[1,.98]]),armholeMesh=p.children.at(-1)
 let offWrap=i===-1?limb(p,bandMat,[[0,.94],[.22,1.02],[.78,1.02],[1,.95]]):null
-let offStripe=i===-1?limb(p,trim,[[0,1.05],[1,1.05]]):null
+let offStripe=i===-1?limb(p,trimMat,[[0,1.05],[1,1.05]]):null
 let lastBio=-1
 return (e,h,m,pulse=0)=>{
 let a=V(i*.242,.015,0).applyEuler(body.rotation).add(body.position)
@@ -1976,13 +2214,14 @@ if(i===1&&lastBio!==bioView){
  }
  newMesh.renderOrder=xray?4:0
 }
-if(i===1)h=V(.046,-.119,.021).applyQuaternion(hand.quaternion).add(hand.position)
+if(i===1)h=V(.0506,-.1309,.0231).applyQuaternion(hand.quaternion).add(hand.position)
 const wCrack=i===1?clamp((-m.cup-.14)/.45):0
-if(bioView!==2||i!==1)armSkin(a,e,h,load,i===1?motion.roll:0,m.shoulder,m.cup,i===1?hand:null,i===1?fibre:null,i===1?(m.pump||0):0,wCrack,m.sweat||0,i===1?pulse:0)
+const bioVis=bioStats(s<0),wBulk=i===1?clamp(1+.22*(bioVis.wristStr-1)+.10*(bioVis.gripStr-1),.90,1.12):1
+if(bioView!==2||i!==1)armSkin(a,e,h,load,i===1?motion.roll:0,m.shoulder,m.cup,i===1?hand:null,i===1?fibre:null,i===1?(m.pump||0):0,wCrack,m.sweat||0,i===1?pulse:0,wBulk)
 // Smooth sleeveless shoulder bridge + slim dark armhole binding seated strictly on the torso side
 const sockEnd=mix(tankRoot,a,.72)
-sleeve(tankRoot,sockEnd,.112+.002*load)
-armhole(mix(tankRoot,a,.64),mix(tankRoot,a,.80),.098+.002*load)
+sleeve(tankRoot,sockEnd,.119+.003*load)
+armhole(mix(tankRoot,a,.64),mix(tankRoot,a,.80),.105+.003*load)
 if(i===1){
  const liftH=Math.max(0,e.y-.168)
  const pressIn=clamp((.168-e.y)*220,0,1)
@@ -1994,16 +2233,19 @@ if(i===1){
  const scapPos=V(.092,-.016,.060).applyEuler(body.rotation).add(body.position)
  Object.assign(wristJob,{a,e,h:h.clone(),m,load,sweat:m.sweat||0,sternum,scapPos})
 }else{
- // Sleek pro athletic wrist wrap on off-hand peg arm with clean clearance over tapered wrist
- offWrap(mix(e,h,.76),mix(e,h,.95),.048,.045)
- offStripe(mix(e,h,.83),mix(e,h,.88),.0495,.0465)
+ // Sleek pro athletic wrist wrap on off-hand peg arm with clean clearance over fuller tapered wrist
+ offWrap(mix(e,h,.76),mix(e,h,.95),.053,.050)
+ offStripe(mix(e,h,.83),mix(e,h,.88),.0545,.0515)
 }
 }})
 let squeezePost=holdPost(p,skin,nail)
+const postGroup=p.children.at(-1)
+postGroup.traverse(o=>{if(o.isMesh&&o.userData.dermis)skinMats.push(o.material)})
 let hand=group(p),gripMesh=Grip522.create(hand,s,trim)
 const wrap=s>0?refereeStrap(gripMesh.root):null
 const showArm=dissection(p,hand,gripMesh,s),units=[motor(),motor(),motor(),motor()]
-let smooth=0,tilt=0,carry=0,shellBio=-1
+let smooth=0,tilt=0,carry=0,shellBio=-1,blinkT=s>0?1.8:2.9
+const baseSkinCol=new T.Color(skin),tmpSkinCol=new T.Color()
 const fibre={pull:0,push:0,flex:0,extend:0},motion={chest:0,hip:0,drive:0,load:0,roll:0}
 const kin={rx:0,rz:0,pitch:0,snap:0,padPress:0,trap:0,coil:0,react:0}
 let tracked
@@ -2013,7 +2255,7 @@ function follow(obj,k,target,rate,dt,reset){
 const wristJob={};wristJobs.push(()=>{gripMesh.wristSkin(hand,wristJob.e,wristJob.h,wristJob.load,wristJob.sweat)
 wrap?.();showArm(wristJob.a,wristJob.e,wristJob.h,wristJob.m,units,wristJob.sternum,wristJob.scapPos)
 })
-return (m,t,dt)=>{
+const updateFn=(m,t,dt)=>{
 let v=pos*s,lean=Math.sin(pos*1.34)*s,effort=m.tension
 const fresh=tracked!==m;tracked=m
 let pull=clamp(.42*m.back+.46*Math.max(0,m.cup)+.23*Math.max(0,-m.roll)+.24*effort)
@@ -2145,18 +2387,89 @@ pelvis.rotation.y=-.17*motion.hip;pelvis.position.copy(hip);legs.forEach(f=>f(hi
 head.rotation.set(-.13+.16*v-.17*smooth+.11*kin.snap+.08*kin.pitch+.09*Math.max(0,kin.react)-.14*Math.max(0,-kin.react),.134+.36*lean-.16*kin.rx,-.15*lean-.10*kin.snap)
 head.rotation.y+=.21*motion.chest-.12*lean
 head.rotation.x-=.094*motion.drive+.04*struggle+.045*kin.coil
-const faceStrain=clamp(.38*motion.load+.32*struggle+.28*tired+.22*(m.sweat||0),0,1)
-faceMat.color.setHex(skin).lerp(faceFlushCol,faceStrain*.46)
-jaw.scale.y=.005+.006*effort+.004*tired+.005*kin.snap+.003*struggle+.004*Math.max(0,kin.react)
-teeth.visible=effort+.45*struggle+.4*kin.snap+.35*Math.max(0,kin.react)>.62
-teeth.scale.y=.0026+.0018*clamp(effort+struggle-.5)
-for(let {eye,iris,brow,i} of eyes){
-brow.rotation.z=i*(.15+.19*effort+.10*struggle+.08*kin.snap+.08*kin.coil);brow.position.y=.044-.009*effort-.003*struggle-.003*kin.coil
-eye.scale.y=.0095-.0034*effort-.0012*struggle-.0010*kin.coil;iris.scale.y=eye.scale.y
-iris.position.x=i*.056-.007*lean
+// Live Emotional Facial Expression Engine (zero per-frame allocations)
+blinkT-=dt
+if(blinkT<-.14)blinkT=2.4+((s>0?1.3:1.9)+(Math.sin(t*3.7+s)*.5+.5)*2.1)
+const blink=blinkT<0?Math.sin((-blinkT/.14)*Math.PI):0
+const winReact=Math.max(0,kin.react),loseReact=Math.max(0,-kin.react)
+const eStrain=clamp(effort*.78+struggle*.62+kin.snap*.35,0,1)
+const eRoar=clamp((s>0?surgeFlash:0)*.9+winReact*1.1+clamp((v-.36)/.45)*effort*.75+(temperament==='roar'?effort*.35:0),0,1)
+const ePain=clamp(loseReact*1.15+kin.snap*.85+clamp((-v-.34)/.45)*(.55+.45*effort),0,1)
+const eSmirk=clamp((temperament==='smirk'?.55:temperament==='stoic'?.15:.05)+(v>.14&&effort<.65?.45*clamp((v-.14)/.45):0)+winReact*.5-eStrain*.65-ePain*.9,0,1)
+const eFocus=clamp(kin.coil*.95+(temperament==='scowl'?.42:temperament==='focus'?.32:.15)+effort*.3-ePain*.6,0,1)
+const eTired=clamp((tired-.45)/.55,0,1)
+const faceStrain=clamp(.38*motion.load+.32*struggle+.28*tired+.22*(m.sweat||0)+.24*eRoar,0,1)
+faceMat.color.setHex(skinHex).lerp(faceFlushCol,faceStrain*.46)
+// Articulated jaw drop & mouth shaping (grit teeth, snarl, roar, smirk, pain grimace)
+const mouthOpen=clamp(eRoar*.88+ePain*.42+eStrain*.28+eTired*.22,0,1)
+jawRig.position.y=-.058-.012*mouthOpen
+jawRig.rotation.x=.18*mouthOpen
+const mWidth=.028+.007*eStrain+.006*eRoar+.004*eSmirk-.003*ePain
+mouthCav.scale.set(mWidth,.004+.012*mouthOpen,.007)
+mouthCav.position.y=-.062-.005*mouthOpen
+const showTeeth=(eStrain>.34||eRoar>.22||ePain>.36||eSmirk>.58)
+upTeeth.visible=showTeeth;loTeeth.visible=showTeeth&&(eRoar>.25||eStrain>.46||ePain>.40)
+upTeeth.position.y=-.058+.0015*eStrain;upTeeth.scale.set(mWidth*.86,.0040+.0016*eStrain,.004)
+loTeeth.position.y=-.065-.009*mouthOpen+.003*eStrain;loTeeth.scale.set(mWidth*.78,.0036+.0012*eStrain,.004)
+upLip.position.y=-.055+.0026*eStrain+.002*eRoar-.0014*ePain;upLip.scale.x=mWidth*1.06
+loLip.position.y=-.068-.012*mouthOpen+.002*eStrain;loLip.scale.x=mWidth*.92
+for(const {m:mc,i} of mouthCorners){
+ const smirkLift=eSmirk*(i>0?.0065:.0025)+winReact*.004
+ const cornerY=-.061+smirkLift-.0055*ePain-.0025*eStrain-.005*mouthOpen
+ mc.position.set(i*(mWidth+.0015),cornerY,-.139)
+ mc.rotation.z=i*(smirkLift*24-ePain*.45-eStrain*.18)
+}
+for(const {wing,i} of nostrils){
+ const flare=1+.20*eStrain+.28*eRoar+.12*eTired
+ wing.scale.set(.0075*flare,.0065*(1+.08*eRoar),.0085*flare)
+ wing.position.x=i*(.011+.0016*eStrain+.0018*eRoar)
+}
+for(const f of furrows)f.visible=(eStrain+eFocus)>.48
+// Articulated eyelids (blink, squint, shock widen, fatigue droop) + 2-segment brows + eye tracking
+for(const {eye,iris,pupil,glint,upLid,loLid,browIn,browOut,i} of eyes){
+ const squint=clamp(eStrain*.65+eRoar*.35+eFocus*.28+eSmirk*.22-ePain*.55,0,1)
+ const widen=clamp(ePain*.85-squint*.4,0,1)
+ const eyeH=clamp(.012*(1-.42*squint+.24*widen-.22*eTired)*(1-.92*blink),.0015,.0155)
+ eye.scale.y=eyeH
+ const gazeX=clamp(-.0055*lean+i*.001,-.007,.007),gazeY=clamp(-.002*v+.002*ePain,-.004,.004)
+ iris.position.set(i*.043+gazeX,.024+gazeY,-.142);iris.scale.y=Math.min(.0086,eyeH*.88)
+ pupil.position.set(i*.043+gazeX,.024+gazeY,-.1445);pupil.scale.y=Math.min(.0043,eyeH*.65)
+ glint.position.set(i*.043+gazeX+.0025,.0265+gazeY,-.1458);glint.visible=blink<.55&&squint<.85
+ upLid.position.y=.0355-.0095*blink-.0044*squint-.0028*eTired+.0028*widen
+ upLid.rotation.z=i*(.10*eFocus+.14*eStrain-.12*ePain)
+ loLid.position.y=.0135+.0036*squint+.0020*eSmirk-.0018*widen
+ const cock=eSmirk*(i>0?.0060:-.0015)
+ browIn.position.y=.0465-.0068*eStrain-.0040*eFocus-.003*eRoar+.0060*ePain
+ browIn.rotation.z=i*(.22+.32*eStrain+.18*eFocus+.16*eRoar-.48*ePain)
+ browOut.position.y=.0485-.003*eStrain+.0035*eRoar+cock-.004*eTired-.002*ePain
+ browOut.rotation.z=i*(-.08-.10*eStrain+.22*eRoar+.18*cock-.22*eTired+.16*ePain)
 }
 arms[0](e,wrist,m,pulse);arms[1](V(-.438-.095*lean,.221-.072*Math.abs(v)-.04*m.back,.388+.075*smooth),V(-.515,.192,.116),m,pulse*.5)
-}}
+}
+updateFn.setAppearance=cfg=>{
+ if(!cfg)return
+ skinHex=cfg.skin;temperament=cfg.temp||'scowl'
+ tmpSkinCol.setHex(skinHex)
+ faceFlushCol.copy(tmpSkinCol).lerp(new T.Color(0xc83c28),.52)
+ for(const mat of skinMats)mat.color.setHex(skinHex)
+ if(gripMesh.shell.material?.color){
+  gripMesh.shell.material.color.setRGB(
+   clamp(tmpSkinCol.r/Math.max(.05,baseSkinCol.r),.55,1.45),
+   clamp(tmpSkinCol.g/Math.max(.05,baseSkinCol.g),.55,1.45),
+   clamp(tmpSkinCol.b/Math.max(.05,baseSkinCol.b),.55,1.45)
+  )
+ }
+ lipMat.color.copy(tmpSkinCol).lerp(new T.Color(0x6e2a24),.38)
+ socketMat.color.copy(tmpSkinCol).multiplyScalar(.72)
+ hairMat.color.setHex(cfg.hair)
+ irisMat.color.setHex(cfg.iris||0x3c2718)
+ for(const mat of shirtMats)mat.color.setHex(cfg.shirt)
+ trimMat.color.setHex(cfg.trim||0xf55442)
+ hairGroups.forEach((g,idx)=>{g.visible=idx===(cfg.hairStyle||0)})
+ beardGroups.forEach((g,idx)=>{const on=idx===(cfg.beardStyle||0);g.up.visible=g.lo.visible=on})
+}
+return updateFn
+}
 const fighters=[fighter(1),fighter(-1)],cam1=new T.PerspectiveCamera(38,1,.025,24),cam2=new T.PerspectiveCamera(39,1,.025,24)
 let actualElbow=90,marks=[],mode=3,drag=0,lift=0,twist=0,opening=0,ww,hh
 // Quality-adaptive WebGL2 35mm Shallow Depth-of-Field post-pass (High tier, Da thật, non-split; 0 alloc/frame)
@@ -2277,7 +2590,7 @@ if(isUnder){
  keyLight.intensity=(isBio?2.05:2.18)+.14*surgeFlash+.18*impact
  fillLight.color.setHex(isBio?0x9ec8ff:0x6382a6)
  fillLight.position.set(-2.4,2.2,2.6)
- fillLight.intensity=isBio?.70:(.24-.05*drama)
+ fillLight.intensity=isBio?.70:(.42-.06*drama)
  rimLight.position.set(2.95,2.25,1.45)
  rimLight.color.copy(_rimCool)
  if(pos>.25)rimLight.color.lerp(_rimBlue,clamp((pos-.25)/.75)*.38)
@@ -2446,48 +2759,189 @@ if(typeof displayRig==="function")displayRig(mode===2||mode===3?cam2:cam1,width,
  ['Bruno','Hook bền sức',2,.8],
  ['Alex','Flop Press',2,1],
  ['Minh','Cẳng tay ngắn',2,1],['Leon','Cẳng tay dài',1,1],
- ['Atlas','Bàn tay to',2,1],['Ren','Ngón tay dài',3,1]
+ ['Atlas','Bàn tay to',2,1],['Ren','Ngón tay dài',3,1],
+ ['Sergei','Búa Thép · Hook/Press',2,.86],
+ ['Marcus','Vua Đai · Toproll',1,.90],
+ ['Takeshi','Xích Long · Phản đòn',4,.88],
+ ['Titan','BOSS · Đế Vương',2,.78]
+]
+const STAGES=[
+ {tier:0,title:'Người mở màn',desc:'Đổi đòn theo tình huống, cân bằng công thủ.',diff:.84,stars:1,stats:{forearmLen:0,wristStr:.86,fingerLen:.94,gripStr:.86},look:{skin:0xb97e5e,hair:0x251d20,hairStyle:0,beardStyle:1,iris:0x3a2518,shirt:0x861c24,trim:0xf55442,temp:'scowl'}},
+ {tier:0,title:'Tia chớp',desc:'Đánh Toproll cực nhanh ngay khi nghe lệnh GO.',diff:.92,stars:1,stats:{forearmLen:.018,wristStr:.82,fingerLen:1.06,gripStr:.84},look:{skin:0xd4a07e,hair:0x1b1c22,hairStyle:1,beardStyle:0,iris:0x2c2018,shirt:0x0e6e7c,trim:0x4ce0f5,temp:'smirk'}},
+ {tier:0,title:'Đá tảng',desc:'Bám Hook lì đòn, rất ít hao thể lực.',diff:.98,stars:2,stats:{forearmLen:-.016,wristStr:1.06,fingerLen:.90,gripStr:.98},look:{skin:0xc48a68,hair:0x30241b,hairStyle:2,beardStyle:2,iris:0x4b331d,shirt:0x9e3f14,trim:0xffa347,temp:'stoic'}},
+ {tier:1,title:'Kẻ phá trục',desc:'Chủ động xả cổ tay ép Flop Press khi có lợi thế.',diff:1.04,stars:2,stats:{forearmLen:-.020,wristStr:.78,fingerLen:.95,gripStr:.96},look:{skin:0xddb094,hair:0x8f6b3e,hairStyle:3,beardStyle:3,iris:0x36607d,shirt:0x166242,trim:0x5ce09e,temp:'scowl'}},
+ {tier:1,title:'Đòn bẩy ngắn',desc:'Cẳng tay ngắn lợi thế Hook +9% và Press +8%.',diff:1.08,stars:3,stats:{forearmLen:-.042,wristStr:1.14,fingerLen:.88,gripStr:1.04},look:{skin:0xd29c78,hair:0x17181d,hairStyle:4,beardStyle:0,iris:0x241c16,shirt:0x2e3788,trim:0x7c96ff,temp:'focus'}},
+ {tier:1,title:'Cánh tay dài',desc:'Cẳng tay dài lợi thế kéo lùi và Toproll cao.',diff:1.11,stars:3,stats:{forearmLen:.045,wristStr:.94,fingerLen:1.12,gripStr:.94},look:{skin:0xdfba9f,hair:0x4d3321,hairStyle:5,beardStyle:4,iris:0x4f6842,shirt:0x5d246e,trim:0xd87cff,temp:'smirk'}},
+ {tier:2,title:'Gọng kìm',desc:'Bàn tay cực to, siết mạnh làm vỡ ngón đối thủ.',diff:1.16,stars:4,stats:{forearmLen:-.012,wristStr:1.18,fingerLen:.98,gripStr:1.24},look:{skin:0x8d573b,hair:0x1a1718,hairStyle:0,beardStyle:5,iris:0x2a1b12,shirt:0x2a2e38,trim:0xffc14a,temp:'roar'}},
+ {tier:2,title:'Lưỡi dao',desc:'Ngón tay dài chuyên chặt cạnh (Chop) và khóa ngón.',diff:1.19,stars:4,stats:{forearmLen:.024,wristStr:1.02,fingerLen:1.22,gripStr:1.12},look:{skin:0xd6a688,hair:0x5c6470,hairStyle:1,beardStyle:4,iris:0x4a6978,shirt:0x243447,trim:0x54d4ff,temp:'focus'}},
+ {tier:2,title:'Búa Thép',desc:'Vào Hook sâu rồi dồn toàn lực vai ép Press liên hoàn.',diff:1.23,stars:4,stats:{forearmLen:-.036,wristStr:1.24,fingerLen:.92,gripStr:1.14},look:{skin:0xd8a386,hair:0x7a3e20,hairStyle:6,beardStyle:5,iris:0x3c5f78,shirt:0x7c1c24,trim:0xff7b66,temp:'roar'}},
+ {tier:3,title:'Vua Đai',desc:'Chủ động đánh Toproll phá bám, cực nguy hiểm khi quấn đai.',diff:1.27,stars:5,stats:{forearmLen:.040,wristStr:1.12,fingerLen:1.16,gripStr:.88},look:{skin:0x784830,hair:0x161416,hairStyle:7,beardStyle:6,iris:0x2b1d14,shirt:0x1e2430,trim:0xffd058,temp:'smirk'}},
+ {tier:3,title:'Xích Long',desc:'Bậc thầy King\'s Move phòng thủ thấp và phản công chớp nhoáng.',diff:1.31,stars:5,stats:{forearmLen:.028,wristStr:1.16,fingerLen:1.20,gripStr:1.18},look:{skin:0xd7a784,hair:0x18181e,hairStyle:8,beardStyle:7,iris:0x261d17,shirt:0x8a1620,trim:0xffc85a,temp:'focus'}},
+ {tier:3,title:'Đế Vương · BOSS',desc:'Nhà vô địch bất bại — thích ứng cả 3 lối đánh, bền sức cực đại.',diff:1.36,stars:5,boss:true,stats:{forearmLen:.014,wristStr:1.28,fingerLen:1.14,gripStr:1.28},look:{skin:0xa86e4e,hair:0xbec5cf,hairStyle:9,beardStyle:5,iris:0x6088a8,shirt:0x141720,trim:0xff4c3b,temp:'roar'}}
+]
+const TIER_NAMES=['HẠNG PHONG TRÀO · MÀN 01–03','HẠNG BÁN CHUYÊN · MÀN 04–06','HẠNG CHUYÊN NGHIỆP · MÀN 07–09','HẠNG HUYỀN THOẠI · MÀN 10–12']
+const NEUTRAL_BIO={forearmLen:0,wristStr:1,fingerLen:1,gripStr:1}
+const PLAYER_STATS=[
+ {forearmLen:0,wristStr:1,fingerLen:1,gripStr:1},
+ {forearmLen:-.036,wristStr:1.08,fingerLen:.96,gripStr:1.02},
+ {forearmLen:.039,wristStr:.98,fingerLen:1.05,gripStr:.98},
+ {forearmLen:-.008,wristStr:1.06,fingerLen:.98,gripStr:1.15},
+ {forearmLen:.012,wristStr:.99,fingerLen:1.16,gripStr:1.06}
 ]
 let buildId=0
-const morphType=[0,0,0,0,1,2,3,4]
+const morphType=[0,0,0,0,1,2,3,4,1,2,4,3]
 function physique(p){return lesson>=0||demo?0:p?morphType[profile]:buildId}
-function reach(p){return [0,-.036,.039,0,0][physique(p)]}
+function bioStats(p){return lesson>=0||demo?NEUTRAL_BIO:p?STAGES[profile].stats:PLAYER_STATS[buildId]}
+function reach(p){return bioStats(p).forearmLen}
 function heightBias(){return .36*(reach(0)+reach(1))*(1-Math.abs(pos))}
 let profile=0,cpuGrip=-1,leftArm=false,simple=false,shake=true
+function applyOpponentLook(idx){
+ const st=STAGES[clamp(idx|0,0,STAGES.length-1)]
+ fighters[1]?.setAppearance?.(st.look)
+ if(typeof stageBtn!=='undefined'&&stageBtn)stageBtn.textContent='MÀN '+String((idx|0)+1).padStart(2,'0')+'/'+STAGES.length
+}
 function opponentGrip(){return practice||typeof demo!=="undefined"&&demo?0:cpuGrip<0?profiles[profile][2]:cpuGrip}
+const TECHNIQUES=[
+ {id:'posting_toproll',short:'POSTING TOPROLL',vi:'Toproll Nâng Khớp',fam:'TOPROLL',famCls:'fam-toproll',combo:'Q + R + J',grip:'2 · Nắm cao',wins:['deep_hook','drag_hook','side_hit'],loses:['low_hand_toproll','high_hook','flop_press'],bio:'Cẳng tay dài + Ngón tay dài (đòn bẩy khớp trỏ)',tip:'Nâng khớp ngón trỏ (R), kéo lùi (A) và xoay sấp (J) để bẻ mở ngón tay đối thủ trước khi họ khóa Hook.'},
+ {id:'low_hand_toproll',short:'LOW-HAND TOPROLL',vi:'Toproll Thấp (Chặt Cạnh)',fam:'TOPROLL',famCls:'fam-toproll',combo:'Q + U + A',grip:'4 · Nắm thấp',wins:['posting_toproll','open_toproll','dad_move'],loses:['deep_hook','shoulder_press','side_hit'],bio:'Ngón tay dài + Cẳng tay dài (chặt cạnh út)',tip:'Giữ U chặt cạnh út để phá Riser của Posting Toproll, kéo lùi (A) và xoay sấp ép vào ngón út đối phương.'},
+ {id:'open_toproll',short:'OPEN TOPROLL',vi:'Toproll Mở Khuỷu',fam:'TOPROLL',famCls:'fam-toproll',combo:'Q + O + J',grip:'5 · Nắm mở',wins:['side_hit','deep_hook','shoulder_press'],loses:['low_hand_toproll','flop_press','drag_hook'],bio:'Cẳng tay dài + Cổ tay mạnh (giữ sấp góc mở)',tip:'Mở góc khuỷu (>108°) kéo lùi kết hợp xoay sấp để hấp thụ lực đánh ngang hoặc Hook sâu rồi phản công.'},
+ {id:'strap_toproll',short:'STRAP TOPROLL',vi:'Toproll Quấn Đai',fam:'TOPROLL',famCls:'fam-toproll',combo:'Q + A + J (Đai)',grip:'2 · Khi có Đai',wins:['dad_move','deep_hook','side_hit'],loses:['shoulder_press','flop_press','high_hook'],bio:'Cẳng tay dài (đai triệt tiêu lợi thế sức nắm)',tip:'Khi trọng tài đã quấn đai, ưu tiên kéo lùi (A) và xoay sấp (J) tối đa — không cần tốn sức siết ngón.'},
+ {id:'high_hook',short:'HIGH HOOK',vi:'Hook Nâng Cao',fam:'HOOK',famCls:'fam-hook',combo:'W + R + K',grip:'2 · Nắm cao',wins:['posting_toproll','open_toproll','low_hand_toproll'],loses:['deep_hook','shoulder_press','flop_press'],bio:'Cổ tay mạnh + Sức nắm tốt (cuộn trên cao)',tip:'Nâng tay (R) bắt kịp chiều cao Toproll rồi cuộn cổ tay (F) và xoay ngửa (K) khóa chặt cẳng tay đối thủ.'},
+ {id:'deep_hook',short:'DEEP HOOK',vi:'Hook Sâu Trong',fam:'HOOK',famCls:'fam-hook',combo:'W + F + K',grip:'3 · Nắm sâu',wins:['low_hand_toproll','side_hit','high_hook'],loses:['posting_toproll','shoulder_press','flop_press'],bio:'Cẳng tay ngắn + Cổ tay mạnh + Sức nắm cao',tip:'Cuộn sâu cổ tay (F), xoay ngửa (K) và kéo sát vai tạo cuộc chiến sức mạnh bắp tay & cổ tay ở cự ly gần.'},
+ {id:'drag_hook',short:'DRAG HOOK',vi:'Hook Kéo Lùi',fam:'HOOK',famCls:'fam-hook',combo:'W + A + F',grip:'3 · Nắm sâu',wins:['shoulder_press','flop_press','kings_move'],loses:['posting_toproll','dad_move','open_toproll'],bio:'Cẳng tay dài + Cổ tay mạnh (kéo trượt khuỷu)',tip:'Cuộn cổ tay (F) kết hợp kéo lùi mạnh (A) để lôi vai đối thủ tách khỏi bàn tay, triệt tiêu hoàn toàn Press.'},
+ {id:'dad_move',short:'DAD MOVE',vi:'Khóa Cao Siết Ngón',fam:'HOOK',famCls:'fam-hook',combo:'W + S + F + R',grip:'2 · Nắm cao',wins:['drag_hook','posting_toproll','side_hit'],loses:['low_hand_toproll','flop_press','strap_toproll'],bio:'Sức nắm cực đại + Ngón tay dài + Cổ tay mạnh',tip:'Nắm cao (R), siết chặt toàn bàn tay (S/Z/X) và cuộn (F) để bóp nghẹt khả năng leo tay của Toproll & Drag.'},
+ {id:'flop_press',short:'FLOP-WRIST PRESS',vi:'Ép Vai Xả Cổ Tay',fam:'PRESS',famCls:'fam-press',combo:'E + I + D',grip:'3 · Nắm sâu',wins:['posting_toproll','kings_move','open_toproll','dad_move'],loses:['drag_hook','side_hit'],bio:'Cẳng tay ngắn (bỏ qua phạt mất cổ tay)',tip:'Chủ động xả cổ tay (I) đưa vai vào thẳng sau bàn tay (E + D) — xuyên thẳng qua King’s Move và Toproll.'},
+ {id:'shoulder_press',short:'SHOULDER PRESS',vi:'Ép Cuộn Vai',fam:'PRESS',famCls:'fam-press',combo:'E + D + S',grip:'3 · Nắm sâu',wins:['deep_hook','high_hook','kings_move','low_hand_toproll'],loses:['drag_hook','open_toproll'],bio:'Cẳng tay ngắn + Cổ tay mạnh (giữ cuộn khi ép)',tip:'Giữ cổ tay còn nguyên vẹn, đổ trọng lượng vai (E) kết hợp ép ngang (D) để dứt điểm Hook sâu và King’s Move.'},
+ {id:'side_hit',short:'SIDE-PRESSURE HIT',vi:'Đánh Ngang Chớp Nhoáng',fam:'PRESS',famCls:'fam-press',combo:'D + S',grip:'1 · Cân bằng',wins:['flop_press','kings_move','low_hand_toproll'],loses:['posting_toproll','deep_hook','open_toproll'],bio:'Cổ tay mạnh + Sức nắm tốt (giữ trục trung tâm)',tip:'Bùng ép ngang (D + S) cực nhanh ngay sau lệnh GO để chặn trước khi đối thủ kịp vào vai Press hay hạ King’s Move.'},
+ {id:'kings_move',short:'KING’S MOVE',vi:'Thủ Mở Tay Khóa Xương',fam:'DEFENSE',famCls:'fam-def',combo:'O + J + L',grip:'5 · Nắm mở',wins:['deep_hook','posting_toproll','side_hit'],loses:['flop_press','shoulder_press','drag_hook'],bio:'Cẳng tay dài + Cổ tay sấp mạnh (khóa khung xương)',tip:'Hạ thấp trọng tâm (O), giữ khuỷu (L) và xoay sấp (J) bào mòn thể lực đối thủ. Cẩn thận lỗi Humerus Decline khi thua sâu!'}
+]
+const TECH_MAP=Object.create(null)
+const TECH_BASE={
+ chop:{id:'chop',short:'CHOP',vi:'Chặt cạnh',fam:'NEUTRAL',famCls:'',combo:'U'},
+ anchor:{id:'anchor',short:'GIỮ KHUỶU',vi:'Neo khuỷu',fam:'NEUTRAL',famCls:'',combo:'L'},
+ neutral:{id:'neutral',short:'THỦ',vi:'Trung lập',fam:'NEUTRAL',famCls:'',combo:'S'}
+}
+const COUNTER_EDGE=Object.create(null)
+const COUNTER_HINT=Object.create(null)
+for(let i=0;i<TECHNIQUES.length;i++){
+ const t=TECHNIQUES[i];TECH_MAP[t.id]=t
+ for(let j=0;j<t.wins.length;j++){COUNTER_EDGE[t.id+'|'+t.wins[j]]=1;COUNTER_EDGE[t.wins[j]+'|'+t.id]=-1}
+ if(t.loses.length)COUNTER_HINT[t.id]=t.loses[0]
+}
+const counterState={dir:0,bonus:0,myId:'neutral',cpuId:'neutral',hintId:''}
+function techInfo(id){return TECH_MAP[id]||TECH_BASE[id]||TECH_BASE.neutral}
+function detectTechnique(m,k,isStrapped){
+ if(m.open>.44&&(k!==1||m.elbow>112))return 'kings_move'
+ if(k===3)return (m.yielding>.35||m.cup<-.18)?'flop_press':'shoulder_press'
+ if(k===1){
+  if(isStrapped&&m.back>.55)return 'strap_toproll'
+  if(m.chop>.36)return 'low_hand_toproll'
+  if(m.open>.25||m.elbow>108)return 'open_toproll'
+  return 'posting_toproll'
+ }
+ if(k===2){
+  if(m.high>.72&&m.low>.72&&m.rise>.30)return 'dad_move'
+  if(m.rise>.36)return 'high_hook'
+  if(m.back>.62&&m.side<.48)return 'drag_hook'
+  return 'deep_hook'
+ }
+ if(m.side>.45)return 'side_hit'
+ if(m.chop>.38)return 'chop'
+ if(m.anchor>.43)return 'anchor'
+ return 'neutral'
+}
+function evalCounter(myId,cpuId,myTen,cpuTen){
+ counterState.myId=myId;counterState.cpuId=cpuId
+ const edge=COUNTER_EDGE[myId+'|'+cpuId]||0
+ counterState.dir=edge
+ if(edge){
+  const engageScale=clamp(Math.min(myTen,cpuTen)*1.4,.40,1)
+  counterState.bonus=.14*engageScale
+  counterState.hintId=edge<0?(COUNTER_HINT[cpuId]||''):''
+ }else{
+  counterState.bonus=0
+  counterState.hintId=''
+ }
+ return counterState
+}
 function opponentMove(){
- 
  const roll=Math.random()
- if(profile===1){
-  think=.48+.43*Math.random()
+ const pTech=detectTechnique(me,player,strapped)
+ if(profile===0){
+  think=.88+.55*Math.random()
+  cpu=pos<-.42?3:roll<.52?1:2
+  ai=cpu===3?{d:true,s:true}:cpu===1?{a:true,j:true,r:true,s:roll<.35}:{f:true,k:true,s:roll<.5}
+ }else if(profile===1){
+  think=.46+.40*Math.random()
   cpu=pos<-.47?3:1
-  ai=cpu===3?{d:true}:{a:true,j:true,r:me.rise<.54,u:me.rise>=.54,s:grasp<.4}
+  ai=cpu===3?{d:true,s:true}:{a:true,j:true,r:me.rise<.52,u:me.rise>=.52,s:grasp<.4}
  }else if(profile===2){
-  think=1.14+.62*Math.random()
+  think=1.08+.58*Math.random()
   cpu=pos<-.48?3:2
-  ai=cpu===3?{d:true,s:true}:{k:true,f:true,s:roll<.55,l:pos>.22}
+  ai=cpu===3?{d:true,s:true}:pos>.22?{a:true,f:true,l:true,s:true}:{k:true,f:true,s:roll<.65,l:pos>.14}
  }else if(profile===3){
-  think=.64+.5*Math.random()
-  cpu=pos<-.16||pos<.05&&roll<.27?3:pos>.32?2:1
-  ai=cpu===3?{i:true,d:true,s:true}:cpu===2?{f:true,k:true,s:true}:{a:true,r:true,j:true}
+  think=.60+.46*Math.random()
+  cpu=pos<-.14||pos<.06&&roll<.32?3:pos>.30?2:1
+  ai=cpu===3?{i:true,d:true,s:true}:cpu===2?{f:true,k:true,r:roll<.5,s:true}:{a:true,r:true,j:true}
+ }else if(profile===4){
+  think=.68+.42*Math.random()
+  const finish=pos<-.40
+  cpu=finish?3:clock<.55&&roll<.35?0:2
+  ai=finish?{d:true,s:true}:cpu===0?{d:true,s:true}:{k:true,f:true,x:true,d:roll<.28}
+ }else if(profile===5){
+  think=.62+.44*Math.random()
+  const finish=pos<-.44
+  cpu=finish?3:1
+  ai=finish?{d:true}:pos>.25?{o:true,j:true,a:true}:{j:true,r:true,a:true,z:roll<.45}
+ }else if(profile===6){
+  think=.72+.45*Math.random()
+  const finish=pos<-.42
+  cpu=finish?3:2
+  ai=finish?{d:true,s:true}:roll<.58?{s:true,z:true,x:true,f:true,r:true}:{s:true,l:pos>.14,f:true,k:true}
+ }else if(profile===7){
+  think=.56+.38*Math.random()
+  const finish=pos<-.42
+  cpu=finish?3:roll<.74?1:2
+  ai=finish?{d:true}:cpu===1?{z:true,x:true,u:true,j:true,a:true}:{z:true,x:true,f:true,r:true,k:true}
+ }else if(profile===8){
+  think=.54+.36*Math.random()
+  cpu=pos<-.22?3:2
+  ai=cpu===3?{d:true,s:true,i:rival.cup<-.12||roll<.3}:pos>.18?{a:true,f:true,s:true}:{k:true,f:true,s:true,d:roll<.42}
+ }else if(profile===9){
+  think=.42+.34*Math.random()
+  cpu=pos<-.42?3:1
+  ai=cpu===3?{d:true}:strapped?{a:true,j:true,r:true,z:true,s:false}:pos>.26?{o:true,j:true,a:true}:{a:true,j:true,r:me.rise<.55,u:me.rise>=.55,z:true,s:grasp<.32}
+ }else if(profile===10){
+  think=.48+.38*Math.random()
+  cpu=pos>.28?0:pos<-.30?3:roll<.58?1:2
+  ai=pos>.28?{o:true,j:true,l:true,s:true}:cpu===3?{d:true,i:true,s:true}:cpu===1?{u:true,j:true,a:true,s:roll<.4}:{a:true,f:true,k:true,s:roll<.5}
+ }else if(profile===11){
+  think=.40+.32*Math.random()
+  if(pos<-.26){cpu=3;ai={d:true,s:true,i:rival.cup<-.12}}
+  else if(pTech==='posting_toproll'||pTech==='open_toproll'){cpu=roll<.55?1:2;ai=cpu===1?{u:true,j:true,a:true,z:true}:{r:true,f:true,k:true,s:true}}
+  else if(pTech==='low_hand_toproll'){cpu=2;ai={f:true,k:true,s:true,x:true}}
+  else if(pTech==='deep_hook'||pTech==='high_hook'){cpu=pos<.08?3:1;ai=cpu===3?{d:true,s:true}:{r:true,j:true,a:true,z:true}}
+  else if(pTech==='flop_press'||pTech==='shoulder_press'){cpu=2;ai={a:true,f:true,l:true,s:true}}
+  else if(pTech==='kings_move'){cpu=3;ai={i:true,d:true,s:true}}
+  else if(pTech==='dad_move'){cpu=1;ai={u:true,a:true,j:true}}
+  else{cpu=roll<.5?2:1;ai=cpu===2?{k:true,f:true,s:true,r:roll<.4}:{a:true,j:true,r:true,z:true,s:true}}
  }
- if(profile>=4){
- const finish=pos<-.43
- if(profile===4){cpu=finish?3:2;ai=finish?{d:true,s:true}:{k:true,f:true,x:true,d:roll<.28}}
- if(profile===5){cpu=finish?3:1;ai=finish?{d:true}:{j:true,r:true,a:true,z:roll<.4}}
- if(profile===6){cpu=finish?3:2;ai={s:true,l:pos>.14,f:!finish,d:finish||roll<.35}}
- if(profile===7){cpu=finish?3:roll<.74?1:2;ai=finish?{d:true}:{z:true,x:true,u:cpu===1,j:cpu===1,f:cpu===2,a:cpu===1}}
- }
- if(profile)guard=!!ai.s
+ guard=!!ai.s
 }
 function gain(m,other){
+ const bio=bioStats(m===rival),obio=bioStats(other===rival)
  const rotation=Math.max(0,m.roll)+Math.max(0,-m.roll)*clamp(m.cup/.27)
- return m.cup*.68+rotation*.34+m.rise*.19*(1-.68*other.chop)+m.chop*.12+(m.high*.16+m.low*.11)*(strapped?.42:1)
+ const chopScale=1+(bio.fingerLen-1)*.55
+ const gripScale=1+(bio.gripStr-1)*.32+(bio.fingerLen-1)*.22
+ const cupScale=1+(bio.wristStr-1)*.24
+ return m.cup*.68*cupScale+rotation*.34+m.rise*.19*(1-.68*other.chop*(1+(obio.fingerLen-1)*.45))+m.chop*.12*chopScale+(m.high*.16+m.low*.11)*gripScale*(strapped?.42:1)
 }
 function slipRate(a,b){
+ const ba=bioStats(a===rival),bb=bioStats(b===rival)
+ const ga=.65*ba.gripStr+.35*ba.fingerLen,gb=.65*bb.gripStr+.35*bb.fingerLen
  const twist=Math.max(0,a.roll+b.roll),pull=a.back+b.back
  const stress=.37*twist+.12*pull
- const grip=.22*(a.low+b.low)+.23*(a.high+b.high)
+ const grip=.22*(a.low*ga+b.low*gb)+.23*(a.high*ga+b.high*gb)
  return Math.max(0,stress-grip)-Math.min(.18,Math.max(0,grip-stress))*clamp(1-Math.max(twist,Math.abs(a.roll),Math.abs(b.roll))/.55)*clamp(1-pull/1.15)
 }
 function assisted(input){
@@ -2564,11 +3018,11 @@ const joint=()=>({chop:0,yielding:0,anchor:0,open:0,slide:0,drive:0,elbow:90,fx:
 const jointKeys=Object.keys(joint())
 let me=joint(),rival=joint(),ai={},holdPose=false
 function clearKeys(){keys={s:false};hotkeys.forEach(b=>b.classList.remove('on'))}
-const modal=()=>help.open||prefs.open||academy.open
+const modal=()=>help.open||prefs.open||academy.open||stageModal.open||techModal.open
 guide.onclick=()=>{clearKeys();help.showModal();stepAudio()}
 settings.onclick=()=>{clearKeys();armPick.selectedIndex=+leftArm;armShape.selectedIndex=buildId;cpuPick.selectedIndex=profile;describe();cpuHold.selectedIndex=cpuGrip+1;easyKeys.selectedIndex=+simple;themePick.value=arenaTheme;qualityPick.value=String(quality);motionPick.selectedIndex=+!shake;grip.selectedIndex=style;difficulty.value=String(level).replace(/^0/,'');prefs.showModal();stepAudio()}
 cancel.onclick=()=>prefs.close()
-reset.onclick=()=>{leftArm=!!armPick.selectedIndex;buildId=armShape.selectedIndex;profile=cpuPick.selectedIndex;cpuGrip=cpuHold.selectedIndex-1;simple=!!easyKeys.selectedIndex;setArenaTheme(themePick.value);applyQuality(+qualityPick.value);shake=!motionPick.selectedIndex;syncView();level=+difficulty.value;style=grip.selectedIndex;prefs.close();init(true)}
+reset.onclick=()=>{leftArm=!!armPick.selectedIndex;buildId=armShape.selectedIndex;profile=cpuPick.selectedIndex;cpuGrip=cpuHold.selectedIndex-1;simple=!!easyKeys.selectedIndex;setArenaTheme(themePick.value);applyQuality(+qualityPick.value);shake=!motionPick.selectedIndex;applyOpponentLook(profile);syncView();level=+difficulty.value;style=grip.selectedIndex;prefs.close();init(true)}
 function pauseGame(){if(modal()||(phase==='idle'&&!demo))return;paused=!paused;clearKeys();pauseUI();stepAudio()}
 function pauseUI(){freeze.classList.toggle('on',paused);freeze.innerHTML=paused?'▶ TIẾP TỤC':'Ⅱ <span>DỪNG</span>';pauseText.hidden=!paused}
 freeze.onclick=pauseGame
@@ -2577,20 +3031,62 @@ function changeSpeed(){slow=!slow;speed.textContent=slow?'½×':'1×';speed.clas
 speed.onclick=changeSpeed
 function resetPose(){
 me=joint();rival=joint();ai={};readTime=readMove=readPower=0;drained=false;player=cpu=vel=pos=control=clock=think=cool=burst=risk=0;grasp=1;guard=false;energy=op=100;holdPose=false;drag=lift=twist=wristTilt=rollTwist=0;humerusSlopeY=.25
+counterState.dir=0;counterState.bonus=0;counterState.myId='neutral';counterState.cpuId='neutral';counterState.hintId=''
 hitStop=impact=impactDir=pinBounce=pinVel=surgeFlash=wristSnap=struggle=torqueShock=prevVel=camImpulse=0
 clearChalk()
 }
+const FOULS={
+ FALSE_START_WARN:{kind:'warn',tag:'CẢNH CÁO · XUẤT PHÁT SỚM',title:'CẢNH CÁO 1/2 — RA LỰC TRƯỚC HIỆU LỆNH GO!',desc:'Nguyên nhân: Bạn đã bấm phím tấn công/kéo trước khi trọng tài hô GO! (Khi READY chỉ được siết tay bằng S / Z / X).',tip:'Cách tránh: Chờ tín hiệu GO! rồi mới bấm Q / W / E / A / D. (Thêm 1 cảnh cáo nữa sẽ quy đổi thành 1 LỖI chính thức)'},
+ FALSE_START_FOUL:{kind:'foul',tag:'TRỌNG TÀI BẮT LỖI',title:'LỖI XUẤT PHÁT SỚM (2 CẢNH CÁO = 1 LỖI)',desc:'Nguyên nhân: Bạn đã phạm lỗi ra lực trước hiệu lệnh GO! lần thứ 2 trong cùng hiệp.',tip:'Cách tránh: Chỉ giữ S / Z / X để siết thế nắm khi READY, đợi GO! hiện lên rồi mới kéo hoặc ép.'},
+ ELBOW_LIFT:{kind:'foul',tag:'TRỌNG TÀI BẮT LỖI',title:'LỖI NHẤC KHUỶU KHỎI ĐỆM (ELBOW LIFT)',desc:'Nguyên nhân: Mỏm khuỷu (Olecranon) bị nhấc rời khỏi mặt đệm khi cố ép Press (E) ở thế đang bị dẫn sâu.',tip:'Cách tránh: Thả E khi góc bàn bất lợi; kéo lùi bằng W + S hoặc A để giữ khuỷu bám sát mặt đệm.'},
+ ELBOW_SLIP:{kind:'foul',tag:'TRỌNG TÀI BẮT LỖI',title:'LỖI TRƯỢT KHUỶU RA NGOÀI ĐỆM (PAD FOUL)',desc:'Nguyên nhân: Mỏm khuỷu trượt vượt mép khung đệm chuẩn WAF 17.8 × 17.8 cm khi kéo/đẩy quá biên độ.',tip:'Cách tránh: Theo dõi chấm trên Radar Đệm bên phải — giữ L (Giữ khuỷu) hoặc nhả bớt A khi chấm chạm viền đỏ.'},
+ BREAK_ARM:{kind:'foul',tag:'TRỌNG TÀI DỪNG AN TOÀN',title:'LỖI AN TOÀN — XOẮN XƯƠNG CÁNH TAY (BREAK-ARM)',desc:'Nguyên nhân: Ép ngang (D / E) trong thế thua khi vai tụt sau bàn tay khiến xương cánh tay (Humerus) chịu xoắn cực nguy hiểm.',tip:'Cách tránh: Thả ngay D / E, xoay vai nhìn theo tay và kéo về trục an toàn bằng W + S.'},
+ HUMERUS_DECLINE:{kind:'foul',tag:'TRỌNG TÀI BẮT LỖI',title:'LỖI HẠ XƯƠNG CÁNH TAY (HUMERUS DECLINE)',desc:'Nguyên nhân: Vai và trục xương cánh tay hạ thấp hơn mặt ngang mỏm khuỷu khi phòng thủ ở thế thua (vi phạm luật WAF).',tip:'Cách tránh: Thả O (King’s Move) và nâng vai lên cao hơn mặt đệm khuỷu trước khi giữ thủ.'},
+ INTENTIONAL_SLIP:{kind:'foul',tag:'TRỌNG TÀI BẮT LỖI',title:'LỖI CỐ TÌNH TUỘT TAY Ở VÙNG THUA',desc:'Nguyên nhân: Độ bám tụt về 0% do không giữ lực siết (S / Z / X) khi đang bị ép sâu sát đệm thua (góc < −66%).',tip:'Cách tránh: Luôn giữ S / Z / X khi ở vùng nguy hiểm; chỉ được tuột tay quấn đai hợp lệ ở vùng giữa bàn.'},
+ SLIP_VALID:{kind:'info',tag:'TUỘT TAY HỢP LỆ · KHÔNG TÍNH LỖI',title:'TUỘT TAY VÙNG GIỮA BÀN — QUẤN ĐAI TRỌNG TÀI',desc:'Nguyên nhân: Hai bàn tay mất ma sát ở vùng trung lập (góc trong khoảng ±66%) — hợp lệ theo luật WAF.',tip:'Tiếp theo: Trọng tài sẽ quấn đai cố định hai cổ tay và cho đấu lại từ giữa bàn.'},
+ SLIP_CPU:{kind:'info',tag:'ĐỐI THỦ TUỘT TAY · KHÔNG TÍNH LỖI',title:'ĐỐI THỦ TUỘT TAY — TRỌNG TÀI QUẤN ĐAI',desc:'Nguyên nhân: Đối thủ mất độ bám khi bạn đang chiếm ưu thế sát đệm thắng.',tip:'Tiếp theo: Hai tay được quấn đai — lực kéo lùi (A) và xoay sấp/ngửa (J/K) sẽ phát huy tối đa.'}
+}
+let foulLog=[],lastFoulCode=''
+function syncFoulBadges(){
+ const hidePills=practice||demo||lesson>=0
+ foulPills.hidden=hidePills
+ if(hidePills)return
+ foulBadge.className='fpill'+(foul>=2?' f2':foul===1?' f1':'')
+ const fDots=foulBadge.querySelectorAll('i')
+ fDots[0].classList.toggle('on',foul>=1);fDots[1].classList.toggle('on',foul>=2)
+ foulBadge.querySelector('b').textContent=foul+'/2'
+ warnBadge.hidden=warn<=0
+ if(warn>0){
+  const wDots=warnBadge.querySelectorAll('i')
+  wDots[0].classList.toggle('on',warn>=1);wDots[1].classList.toggle('on',warn>=2)
+  warnBadge.querySelector('b').textContent=warn+'/2'
+ }
+}
+function showFoulCard(code,isLoss=false){
+ const f=FOULS[code];if(!f)return
+ lastFoulCode=code
+ foulCard.hidden=false
+ foulCard.className=isLoss?'loss':f.kind==='warn'?'warn':f.kind==='info'?'info':''
+ foulTag.textContent=isLoss?'ĐỦ 2/2 LỖI WAF · XỬ THUA HIỆP':f.tag
+ foulCount.textContent=f.kind==='info'?'KHÔNG TÍNH LỖI':f.kind==='warn'?'CẢNH CÁO '+warn+'/2':'LỖI '+Math.min(2,foul)+'/2'
+ foulTitle.textContent=f.title
+ foulDesc.textContent=f.desc
+ foulTip.textContent=isLoss&&foulLog.length?('Lịch sử lỗi hiệp này: '+foulLog.map((n,idx)=>'Lỗi '+(idx+1)+': '+n).join('  →  ')):f.tip
+ bioWarn.hidden=true
+ syncFoulBadges()
+}
+function hideFoulCard(){foulCard.hidden=true}
 function init(full){
 if(full)wins=loss=0
-resetPose();paused=rewind=false;document.body.classList.remove('replaying');replayCue.hidden=true;pauseUI();history2=[];rec=total=peak=0;strapped=false;warn=foul=0;phase='idle';clearKeys()
+resetPose();paused=rewind=false;document.body.classList.remove('replaying');replayCue.hidden=true;pauseUI();history2=[];rec=total=peak=0;strapped=false;warn=foul=0;foulLog=[];lastFoulCode='';hideFoulCard();syncFoulBadges();phase='idle';clearKeys()
 msg(practice?'TẬP TỰ DO · KHÔNG TÍNH ĐIỂM':(strapped?'QUẤN ĐAI':'TAY TRẦN')+'  ·  '+gripNames[style])
 round.textContent=practice?'PHÒNG TẬP':'HIỆP 0'+(1+wins+loss);score();button('BẮT ĐẦU ›')
-lab.classList.toggle('on',practice);lab.disabled=false;lab.textContent=practice?'CHỌN BÀI':'ĐẤU TẬP';replay.hidden=true;summaryBox.hidden=true;freeze.disabled=true
+lab.classList.toggle('on',practice);lab.disabled=false;lab.textContent=practice?'CHỌN BÀI':'ĐẤU TẬP';replay.hidden=true;nextStage.hidden=true;summaryBox.hidden=true;freeze.disabled=true;applyOpponentLook(profile)
 }
 function score(){points.innerHTML=practice?'∞':'<label style="color:var(--r)">'+loss+'</label>–<label style="color:var(--a)">'+wins+'</label>'}
 function button(x,disabled=false){start.disabled=disabled;start.innerHTML='<kbd>SPACE</kbd> '+x}
 function ready(){
-resetPose();clearKeys();phase='ready';timer=practice?.8:1.4+Math.random()*.55;msg(strapped?'ĐÃ QUẤN ĐAI · READY…':'READY…');button('CHỜ GO!',true);tone(370);lab.disabled=!practice;freeze.disabled=false
+resetPose();clearKeys();hideFoulCard();syncFoulBadges();phase='ready';timer=practice?.8:1.4+Math.random()*.55;msg(strapped?'ĐÃ QUẤN ĐAI · READY…':'READY…');button('CHỜ GO!',true);tone(370);lab.disabled=!practice;freeze.disabled=false
 }
 function snapshot(){return {me:{...me},rival:{...rival},pos,risk,grasp,player,cpu,phase,strapped,energy,op,clock,control,guard,vel,burst}}
 function restore(o){
@@ -2608,14 +3104,15 @@ function restoreLerp(a,b,t){
 }
 function record(){history2.push(snapshot());if(history2.length>360)history2.shift()}
 function playBack(){
-if(rewind){jumpRestore(saved);clearChalk();rewind=false;document.body.classList.remove('replaying');replayCue.hidden=true;paused=false;pauseUI();msg(finishText);summaryBox.hidden=false;replay.textContent='B · XEM LẠI';button(practice?'TẬP TIẾP':wins===2||loss===2?'ĐẤU LẠI':'HIỆP TIẾP ›');lab.disabled=false;return}
+if(rewind){jumpRestore(saved);clearChalk();rewind=false;document.body.classList.remove('replaying');replayCue.hidden=true;paused=false;pauseUI();msg(finishText);summaryBox.hidden=false;if(foul>=2&&lastFoulCode)showFoulCard(lastFoulCode,true);replay.textContent='B · XEM LẠI';button(practice?'TẬP TIẾP':wins===2||loss===2?'ĐẤU LẠI':'HIỆP TIẾP ›');lab.disabled=false;return}
 if(phase!=='done'||history2.length<2)return
-saved=snapshot();jumpRestore(history2[0]);clearChalk();hitStop=impact=pinBounce=pinVel=surgeFlash=wristSnap=struggle=torqueShock=camImpulse=0;paused=false;pauseUI();playAt=0;rewind=true;document.body.classList.add('replaying');replayCue.hidden=false;replayBar.style.width='0%';summaryBox.hidden=true;replay.textContent='B · DỪNG XEM';button('XEM LẠI',true);lab.disabled=true;msg('XEM LẠI  ·  ½×')
+saved=snapshot();jumpRestore(history2[0]);clearChalk();hideFoulCard();hitStop=impact=pinBounce=pinVel=surgeFlash=wristSnap=struggle=torqueShock=camImpulse=0;paused=false;pauseUI();playAt=0;rewind=true;document.body.classList.add('replaying');replayCue.hidden=false;replayBar.style.width='0%';summaryBox.hidden=true;replay.textContent='B · DỪNG XEM';button('XEM LẠI',true);lab.disabled=true;msg('XEM LẠI  ·  ½×')
 }
 replay.onclick=playBack
-function finish(win,why){
+function finish(win,why,foulCode=''){
 record();phase='done';clearKeys();if(!practice)win?wins++:loss++;score()
-if(why==='PIN'){hitStop=.068;impact=1;impactDir=win?1:-1;pinBounce=1;pinVel=-4.4;camImpulse=.95;spawnChalk(win?-.334:.334,.185,drag,1.25,10)}
+if(why==='PIN'){hideFoulCard();hitStop=.068;impact=1;impactDir=win?1:-1;pinBounce=1;pinVel=-4.4;camImpulse=.95;spawnChalk(win?-.334:.334,.185,drag,1.25,10)}
+else if(foulCode){showFoulCard(foulCode,true)}
 let end=wins===2||loss===2,recNote=''
 if(!practice){
  const tPin=Math.max(.1,+total.toFixed(2))
@@ -2631,12 +3128,22 @@ if(!practice){
  }
  saveRecords()
 }
-finishText=(practice?'HOÀN THÀNH':(win?'BẠN THẮNG':'BẠN THUA')+(end?' TRẬN':' HIỆP'))+' · '+why
+const foulShort=foulCode&&FOULS[foulCode]?FOULS[foulCode].title.replace(/^LỖI\s*/,''):''
+finishText=(practice?'HOÀN THÀNH':(win?'BẠN THẮNG':'BẠN THUA')+(end?' TRẬN':' HIỆP'))+' · '+(foulShort?'2 LỖI ('+foulShort+')':why)
 msg(finishText);button(practice?'TẬP TIẾP':end?'ĐẤU LẠI':'HIỆP TIẾP ›');effect(why==='PIN'?'pad':'foul');if(why==='PIN'&&win)effect('roar')
-summaryBox.textContent=total.toFixed(1)+' s   /   XOẮN TỐI ĐA '+Math.round(peak*57.296)+'°   /   '+(why!=='PIN'?why:clock>30?'LỢI THẾ GÓC TAY':(win?player:cpu)?moveName(win?me:rival,win?player:cpu):'ÉP CHẠM ĐỆM')+recNote
-summaryBox.hidden=false;replay.hidden=history2.length<2;lab.disabled=false;guard=false;stepAudio()
+const reasonDetail=why!=='PIN'?(foulLog.length?'2 LỖI: '+foulLog.join(' + '):why):clock>30?'LỢI THẾ GÓC TAY':(win?player:cpu)?moveName(win?me:rival,win?player:cpu):'ÉP CHẠM ĐỆM'
+summaryBox.textContent=total.toFixed(1)+' s   /   XOẮN TỐI ĐA '+Math.round(peak*57.296)+'°   /   '+reasonDetail+recNote
+summaryBox.hidden=false;replay.hidden=history2.length<2;nextStage.hidden=!(end&&win&&!practice&&profile<STAGES.length-1);lab.disabled=false;guard=false;syncFoulBadges();stepAudio()
 }
-function stop(x){if(foul>=2)return finish(false,'2 LỖI');phase='stop';timer=1.55;impact=.52;impactDir=-Math.sign(pos||1);camImpulse=.44;clearKeys();msg(x);button('ĐẶT LẠI TAY',true);effect('foul')}
+function stop(code){
+ const f=FOULS[code]
+ if(f&&f.kind==='foul')foulLog.push(f.title.replace(/^LỖI(\s+AN TOÀN)?\s*[—·-]?\s*/i,''))
+ if(foul>=2)return finish(false,'2 LỖI',code)
+ phase='stop';timer=2.35;impact=.52;impactDir=-Math.sign(pos||1);camImpulse=.44;clearKeys()
+ showFoulCard(code,false)
+ msg(f?f.title+' · '+(f.kind==='warn'?'CẢNH CÁO '+warn+'/2':'LỖI '+foul+'/2'):String(code))
+ button('ĐẶT LẠI TAY',true);effect('foul')
+}
 function action(){
 if(modal()||rewind)return
 if(paused)return pauseGame()
@@ -2650,7 +3157,7 @@ start.onclick=action
 function key(k,v){
 if(modal()||paused||rewind)return
 if(lesson>=0&&['countdown','complete','lost'].includes(stage)&&v)return
-if(phase==='ready'&&v&&!practice&&!'szx'.includes(k)){warn++;if(warn===2){foul++;warn=0}stop('XUẤT PHÁT SỚM · '+(warn?'CẢNH CÁO':'1 LỖI'));return}
+if(phase==='ready'&&v&&!practice&&!'szx'.includes(k)){warn++;if(warn===2){foul++;warn=0;stop('FALSE_START_FOUL')}else stop('FALSE_START_WARN');return}
 if(phase!=='fight'&&v&&!(phase==='ready'&&'szx'.includes(k)))return
 keys[k]=v;hotkeys.find(b=>b.dataset.k===k)?.classList.toggle('on',v)
 }
@@ -2684,15 +3191,17 @@ let rot=clamp(.68*q+.53*open-.45*w+.98*(input.j||0)-.95*(input.k||0),-1,1)
 let work=.48*!!k+.2*(hi+lo-.41)+.26*(back+side)+.14*(rise+cup+Math.abs(rot))+.29*e+.14*cut+.1*give+.24*open+.1*anchor
 let power=(.23+.77*Math.sqrt(en/100))*(1-.19*Math.max(0,work-1.25))
 for(let [key,target] of Object.entries({chop:cut,yielding:give,open,anchor,slide,high:hi,low:lo,rise,back,side,load:clamp(work+boost*.6),shoulder:e}))m[key]=approach(m[key],target,key==='shoulder'?6:key==='open'?4.8:key==='slide'?7.8:11,d)
-const kind=physique(m===rival)
+const isRival=m===rival,kind=physique(isRival),bio=bioStats(isRival),obio=bioStats(!isRival)
+const wDelta=bio.wristStr-1,owDelta=obio.wristStr-1,fDelta=bio.fingerLen-1,ofDelta=obio.fingerLen-1,gDelta=bio.gripStr-1
+const leverNorm=clamp(bio.forearmLen/.042,-1,1),shortL=Math.max(0,-leverNorm),longL=Math.max(0,leverNorm)
 // V6.0 Localized Forearm Pump: builds during sustained finger/wrist clamping, selectively reduces unstrapped hand/wrist power
 const gripWork=.40*(hi+lo)+.36*Math.max(0,m.cup)+.25*Math.max(0,m.roll)-.18*give
-const pumpResist=(m===rival&&profile===2)?.74:kind===4?.86:1
+const pumpResist=(isRival&&profile===2?.74:kind===4?.86:1)*clamp(1-.22*wDelta-.18*gDelta,.78,1.16)
 const pumpRate=gripWork>.54?(gripWork-.54)*.14*pumpResist:-.12
 if(!demo&&(lesson<0||spar()||lesson===7))m.pump=clamp((m.pump||0)+d*pumpRate)
 else m.pump=approach(m.pump||0,0,3,d)
 const pumpEff=strapped?1:1-.26*clamp((m.pump-.32)/.68)
-let release=(other.high*.15+other.low*.16)*(strapped?.47:1)
+let release=(other.high*.15+other.low*.16)*(strapped?.47:1)*clamp(1+.42*ofDelta+.18*(obio.gripStr-1),.72,1.34)
 let first=phase==='fight'&&clock<.30&&lesson<0?1:0
 let elbowTarget=90+34*m.open+9*def+9*m.anchor+8*m.back-12*m.shoulder-11*cup-6*m.side+9*Math.max(0,-adv)
 m.elbow=approach(m.elbow,clamp(elbowTarget,60,152),6,d)
@@ -2701,7 +3210,8 @@ m.fx=clamp(m.side*.81+.43*m.shoulder+.12*q)
 m.fy=clamp(m.back+.13*Math.abs(rot))
 m.fz=clamp(m.rise-m.chop-.4*m.shoulder,-1,1)
 let targetRoll=clamp(rot*.88*power*(strapped?1.08:1)-other.roll*release-other.rise*.09,-.89,.89)
-let targetCup=clamp(-.49*give+.68*cup*power*pumpEff+.12*Math.max(0,-m.roll)-.46*Math.max(0,other.roll)*(1-.54*m.low*pumpEff)-other.back*.13+other.cup*.045,-.68,.61)
+const crackResist=clamp(1-.52*wDelta+.22*owDelta,.68,1.32)
+let targetCup=clamp(-.49*give+.68*cup*power*pumpEff*(1+.30*wDelta)+.12*Math.max(0,-m.roll)-.46*Math.max(0,other.roll)*(1-.54*m.low*pumpEff)*crackResist-other.back*.13+other.cup*.045,-.68,.61)
 for(let [angle,speed,target] of [['roll','rv',targetRoll],['cup','cv',targetCup]]){
 let elasticity=angle==='cup'?79:62
 m[speed]+=d*((target-m[angle])*elasticity-m[speed]*13)
@@ -2713,7 +3223,7 @@ m.sweat=clamp((m.sweat||0)+d*sweatRate)
 let demand=k||Object.values(input).some(Boolean)?Math.max(0,work-.024*(gripStyle===1||gripStyle===2)-.034*low-.002*def-.014*(.19+.12*(gripStyle===2)+.17*low)*(1-.18*def)):0
 let cost=5.25*demand+3.6*Math.max(0,demand-.99)+2*e-12*Math.exp(-((demand/.038)**2))
 let lever=m.side*(.18+.16*clamp(adv+.4))+m.back*(.112+.11*m.rise)+.08*m.rise
-let gripPower=((.052*m.high+.064*m.low)*(strapped?.41:1)+.11*m.cup+.05*Math.abs(m.roll))*pumpEff
+let gripPower=((.052*m.high+.064*m.low)*(1+.30*gDelta)*(strapped?.41:1)+.11*m.cup*(1+.32*wDelta)+.05*Math.abs(m.roll))*pumpEff
 let base=[.32,.77,.84,.53+.81*clamp((adv+.03)*2.3)][k]
 let advantage=(gripStyle===k&&k&&k<3?.09:0)+(k===1?.14*(1-other.high)-.05*other.high:k===2?.128*m.low:0)
 // V6.0 Biomechanical Transfer Multipliers: Elbow angle x Wrist Cup/Flop-Press bypass x Dynamic Grip Height Leverage
@@ -2721,7 +3231,7 @@ let effElbow=1-.21*clamp((m.elbow-105)/30)-.07*clamp((70-m.elbow)/12)
 const isFlopPress=k===3&&m.shoulder>.52&&m.yielding>.35&&adv>.03
 let effWrist=m.cup>=0?1+.14*clamp(m.cup/.55):clamp(1+.44*m.cup,.66,1)
 if(isFlopPress)effWrist=.96+.12*clamp(adv*2)
-const heightAdv=(reach(m===rival)-reach(m!==rival))*10+(m.rise-other.rise)*.55-other.chop*.40
+const heightAdv=(reach(isRival)-reach(!isRival))*10+(m.rise-other.rise)*.55-other.chop*.40
 const effHeight=clamp(1+.13*heightAdv,.85,1.17)
 m.effElbow=effElbow;m.effWrist=effWrist;m.effHeight=effHeight
 m.effTotal=effElbow*effWrist*effHeight*(k===3?1:pumpEff)
@@ -2731,10 +3241,11 @@ if(strapped)extra+=.083*(m.back+Math.abs(m.roll))
 if(open)extra+=(.42*clamp(-adv*4)+.075*def)*clamp(.45+.75*Math.max(0,m.roll))
 const squeeze=.5*(m.high+m.low),wrap=strapped?.45:1
 let factor=1
-if(kind===1)factor+=.09*w+.08*e-.09*q
-if(kind===2)factor+=.07*q+.045*m.back-.10*e-.04*w
-if(kind===3){factor+=.11*squeeze*wrap-.055*q;if(cost>0)cost*=1+.12*m.back}
-if(kind===4){factor+=wrap*(.075*m.chop+.055*squeeze)-.08*e;if(cost>0)cost*=1-.10*squeeze}
+factor+=shortL*(.095*w+.085*e-.085*q)+longL*(.075*q+.048*m.back-.095*e-.04*w)
+factor+=wDelta*(.10*w+.06*Math.max(0,m.cup))
+factor+=wrap*(fDelta*(.26*m.chop+.18*squeeze)+gDelta*.28*squeeze)
+if(kind===3){factor-=.04*q;if(cost>0)cost*=1+.10*m.back}
+if(kind===4){factor-=.06*e;if(cost>0)cost*=1-.09*squeeze}
 return {force:factor*(base+lever+gripPower+advantage+extra)*power*effElbow*transfer+boost*1.12,cost}
 }
 function tick(d){
@@ -2762,15 +3273,18 @@ think=.95+Math.random()*1.18
 cpu=practice||op<19?0:pos<-.34?3:Math.random()<.53?1:2
 guard=!!cpu&&Math.random()<(player===1?.72:.31)
 ai=cpu?{s:guard,u:cpu===1&&me.rise>.55&&Math.random()<.6,i:cpu===3&&pos<-.6,o:pos>.47&&cpu===1,z:player===1,x:player===2&&Math.random()<.5,a:cpu===1&&Math.random()<.5,d:cpu===3||Math.random()<.22,f:cpu===2&&Math.random()<.65,r:cpu===1&&Math.random()<.4}:{}
-if(cpu&&profile)opponentMove()
+if(cpu)opponentMove()
 }
 let prev={...me},u=engage(me,rival,input,player,energy,pos,d,style,+(burst>0)),v=engage(rival,prev,ai,cpu,op,-pos,d,opponentGrip(),0)
 energy=practice?100:clamp(energy-d*u.cost,0,100);op=clamp(op-d*v.cost*(v.cost>0?profiles[profile][3]:1),0,100)
 peak=Math.max(peak,Math.abs(me.roll))
-control=approach(control,clamp(gain(me,rival)-gain(rival,me),-1,1),5,d)
+const myTechId=detectTechnique(me,player,strapped),cpuTechId=detectTechnique(rival,cpu,strapped)
+evalCounter(myTechId,cpuTechId,me.tension,rival.tension)
+const counterEdge=counterState.dir*counterState.bonus*(practice?.6:1)
+control=approach(control,clamp(gain(me,rival)-gain(rival,me)+counterState.dir*(counterState.bonus>0?.07:0),-1,1),5,d)
 let defense=practice?.34+pos*.48:v.force*(1+(level-1)*.54)*(.89+.13*Math.sin(3*clock)+.13*Math.max(0,Math.sin(clock*1.6)))
 let counter=practice?0:clamp((readTime-3.2)/2.8)*readPower*(.65+.35*op/100)
-let torque=u.force-counter-defense*(practice?1:clamp(clock/(profile===1?.44:.8),.48,1))+control*.34+pos*.08+(practice?0:Math.max(0,clock-30)*.085*Math.sign(pos))
+let torque=u.force+counterEdge-counter-defense*(practice?1:clamp(clock/(profile===1?.44:.8),.48,1))+control*.34+pos*.08+(practice?0:Math.max(0,clock-30)*.085*Math.sign(pos))
 vel+=d*(torque*(1.18+Math.min(.6,clock*.023))-vel*(2.12+.31*(me.low+rival.low)));pos=clamp(pos+vel*d,-1,1)
 // Kinematic inertia shock, isometric struggle lock, and sudden wrist-crack detector
 const accel=clamp((vel-prevVel)/Math.max(1e-4,d),-14,14);prevVel=vel
@@ -2790,42 +3304,43 @@ const humDecline=pos<-.18&&(humerusSlopeY<.058||(me.open>.62&&pos<-.26))
 me.declineRisk=clamp((me.declineRisk||0)+d*(humDecline?.88:-1.65))
 rec+=d;if(rec>=1/30){rec-=1/30;record()}
 if(Math.abs(pos)>=1)return finish(pos>0,'PIN')
-if(!practice&&me.humeralRisk>=1){foul++;me.humeralRisk=0;return stop('AN TOÀN XƯƠNG CÁNH TAY (BREAK-ARM) · 1 LỖI')}
-if(!practice&&me.declineRisk>=1){foul++;me.declineRisk=0;return stop('LỖI HẠ XƯƠNG CÁNH TAY (HUMERUS DECLINE) · 1 LỖI')}
-if(risk>=1){foul++;return stop(padSlideOut?'TRƯỢT KHUỶU KHỎI ĐỆM · 1 LỖI':'NHẤC KHUỶU · 1 LỖI')}
+if(!practice&&me.humeralRisk>=1){foul++;me.humeralRisk=0;return stop('BREAK_ARM')}
+if(!practice&&me.declineRisk>=1){foul++;me.declineRisk=0;return stop('HUMERUS_DECLINE')}
+if(risk>=1){foul++;risk=0;return stop(padSlideOut?'ELBOW_SLIP':'ELBOW_LIFT')}
 if(!strapped){
 let slip=slipRate(me,rival)
 grasp=clamp(grasp-d*slip)
 if(grasp<=0){
  const gx=-.353*Math.sin(pos*1.34),gy=.537+heightBias()-.321*(1-Math.cos(pos*1.45))+lift
- if(Math.abs(pos)<.66){phase='slip';timer=1.95;impact=.55;impactDir=0;camImpulse=.40;spawnChalk(gx,gy,drag,.85,6);clearKeys();msg('TUỘT TAY');effect('thump');button('ĐẶT LẠI TAY',true);return}
- if(pos<=-.66&&!input.s&&!input.z&&!input.x&&!practice){foul++;grasp=.35;return stop('CỐ TÌNH TUỘT TAY Ở VÙNG THUA · 1 LỖI')}
- if(pos>=.66&&!practice){phase='slip';timer=1.95;impact=.55;impactDir=0;camImpulse=.40;spawnChalk(gx,gy,drag,.85,6);clearKeys();msg('ĐỐI THỦ TUỘT TAY · QUẤN ĐAI');effect('thump');button('ĐẶT LẠI TAY',true);return}
+ if(Math.abs(pos)<.66){phase='slip';timer=2.15;impact=.55;impactDir=0;camImpulse=.40;spawnChalk(gx,gy,drag,.85,6);clearKeys();showFoulCard('SLIP_VALID',false);msg('TUỘT TAY HỢP LỆ · QUẤN ĐAI');effect('thump');button('ĐẶT LẠI TAY',true);return}
+ if(pos<=-.66&&!input.s&&!input.z&&!input.x&&!practice){foul++;grasp=.35;return stop('INTENTIONAL_SLIP')}
+ if(pos>=.66&&!practice){phase='slip';timer=2.15;impact=.55;impactDir=0;camImpulse=.40;spawnChalk(gx,gy,drag,.85,6);clearKeys();showFoulCard('SLIP_CPU',false);msg('ĐỐI THỦ TUỘT TAY · QUẤN ĐAI');effect('thump');button('ĐẶT LẠI TAY',true);return}
 }
 }
 }
 function moveName(m,k){
- if(m.open>.44)return "KING’S MOVE"
- if(k===1&&m.chop>.39)return "LOW-HAND TOPROLL"
- if(k===3&&m.yielding>.4)return "FLOP PRESS"
- if(!k&&m.chop>.38)return "CHOP"
- if(!k&&m.anchor>.43)return "GIỮ KHUỶU"
- return names[k]
+ return techInfo(detectTechnique(m,k,strapped)).short
 }
+let lastCounterText='',lastCounterCls=''
 function hud(){
 if(phase==='fight'&&!rewind&&lesson<0){
-msg(clock<.66?'GO!':me.humeralRisk>.55?'⚠ XOẮN XƯƠNG CÁNH TAY · THẢ D/E!':me.declineRisk>.45?'⚠ HẠ XƯƠNG CÁNH TAY · THẢ O!':risk>.1?'HẠ KHUỶU · THẢ E':burst>0?'BÙNG LỰC!':drained||energy<13?'THẢ PHÍM ĐỂ HỒI SỨC':me.pump>.78&&!strapped?'MỎI CẲNG TAY · ĐỔI PRESS HOẶC SLIP':grasp<.32?'S · SIẾT TAY':pos>.31?'E + D · ÉP VAI':readTime>4&&!practice&&level>=1?'ĐỔI THẾ · CPU ĐANG BẮT BÀI':pos<-.25?'W + S · KÉO LẠI':control>.35?'BẠN GIỮ CỔ TAY':control<-.35?'MẤT THẾ CỔ TAY':strapped?'QUẤN ĐAI':practice?'TẬP LUYỆN · N ĐỂ ĐẶT LẠI':'TAY TRẦN')
+const padSlideNow=Math.max(Math.abs(me.padX),Math.abs(me.padZ))>1.00&&!me.anchor
+msg(clock<.66?'GO!':me.humeralRisk>.55?'⚠ SẮP LỖI BREAK-ARM · THẢ D/E!':me.declineRisk>.45?'⚠ SẮP LỖI HUMERUS DECLINE · THẢ O!':risk>.18?(padSlideNow?'⚠ SẮP LỖI TRƯỢT KHUỶU · GIỮ L!':'⚠ SẮP LỖI NHẤC KHUỶU · THẢ E!'):burst>0?'BÙNG LỰC!':drained||energy<13?'THẢ PHÍM ĐỂ HỒI SỨC':me.pump>.78&&!strapped?'MỎI CẲNG TAY · ĐỔI PRESS HOẶC SLIP':grasp<.32?'S · SIẾT TAY':pos>.31?'E + D · ÉP VAI':readTime>4&&!practice&&level>=1?'ĐỔI THẾ · CPU ĐANG BẮT BÀI':pos<-.25?'W + S · KÉO LẠI':control>.35?'BẠN GIỮ CỔ TAY':control<-.35?'MẤT THẾ CỔ TAY':strapped?'QUẤN ĐAI':practice?'TẬP LUYỆN · N ĐỂ ĐẶT LẠI':'TAY TRẦN')
 let txt=cool>0?cool.toFixed(1)+' s':energy<16||drained?'HẾT SỨC':'BÙNG LỰC'
 if(start.lastChild.textContent.trim()!==txt)button(txt,cool>0||energy<16||drained)
 }
 rs.textContent=rb.style.width=Math.ceil(op)+'%';bs.textContent=bb.style.width=Math.ceil(energy)+'%'
 needle.style.left=(50+pos*49*((mode===2)!==leftArm?-1:1))+'%'
-rt.textContent=moveName(rival,cpu)+(guard?' + SIẾT':'')
-bt.textContent=moveName(me,player)+(me.low>.75?' + SIẾT':'')+(warn?' · CẢNH CÁO':'')+(foul?' · 1 LỖI':'')
+const cpuT=techInfo(detectTechnique(rival,cpu,strapped)),myT=techInfo(detectTechnique(me,player,strapped))
+rt.textContent=cpuT.short+(guard?' + SIẾT':'')
+bt.textContent=myT.short+(me.low>.75?' + SIẾT':'')
+if(rt.className!==cpuT.famCls)rt.className=cpuT.famCls
+if(bt.className!==myT.famCls)bt.className=myT.famCls
+syncFoulBadges()
 rotVal.textContent=Math.round(me.roll*57.296)+'°';cupVal.textContent=Math.round(me.cup*57.296)+'°'
 gripVal.textContent=strapped?'ĐAI':Math.round(grasp*100)+'%'
 angleVal.textContent=Math.round(pos*84)+'%'
-// V6.0 Live Biomechanical Radar, Forearm Pump, Torsion & WAF Safety Banner
+// V6.0 Live Biomechanical Radar, Forearm Pump, Torsion & Explicit Pre-Foul Danger Banner
 const px=50+clamp(me.padX,-1,1)*42,pz=50+clamp(me.padZ,-1,1)*42
 padDot.style.left=(leftArm?100-px:px)+'%';padDot.style.top=pz+'%'
 const padEdge=Math.max(Math.abs(me.padX),Math.abs(me.padZ))
@@ -2837,17 +3352,42 @@ const effPct=Math.round(clamp(me.effTotal||1,.4,1.35)*100)
 const effCol=effPct>=100?'#c8f74b':effPct>=82?'#ffbb56':'#ff695c'
 effVal.textContent=effMini.textContent=effPct+'%'
 effVal.style.color=effMini.style.color=effCol
-if(me.humeralRisk>.50){
+if(!foulCard.hidden){
+ bioWarn.hidden=true
+}else if(me.humeralRisk>.45){
  bioWarn.hidden=false;bioWarn.className=''
- bioWarn.textContent='⚠ CẢNH BÁO BREAK-ARM ('+Math.round(me.humeralRisk*100)+'%) · XOẮN XƯƠNG CÁNH TAY — THẢ D/E, KÉO VAI THEO TAY!'
-}else if(me.declineRisk>.35){
+ bioWarn.textContent='⚠ SẮP LỖI BREAK-ARM ('+Math.round(me.humeralRisk*100)+'%) · XOẮN XƯƠNG CÁNH TAY — THẢ D/E, KÉO VAI THEO TAY!'
+}else if(me.declineRisk>.32){
  bioWarn.hidden=false;bioWarn.className='amber'
- bioWarn.textContent='⚠ HUMERUS DECLINE ('+Math.round(me.declineRisk*100)+'%) · XƯƠNG CÁNH TAY THẤP HƠN KHUỶU — THẢ O / NÂNG VAI!'
-}else if(risk>.25){
+ bioWarn.textContent='⚠ SẮP LỖI HUMERUS DECLINE ('+Math.round(me.declineRisk*100)+'%) · VAI THẤP HƠN KHUỶU — THẢ O / NÂNG VAI!'
+}else if(risk>.22){
+ const isSlide=padEdge>1.00&&!me.anchor
  bioWarn.hidden=false;bioWarn.className='amber'
- bioWarn.textContent='⚠ KHUỶU SẮP PHẠM LỖI ('+Math.round(risk*100)+'%) · GIỮ MỎM KHUỶU TRÊN ĐỆM!'
+ bioWarn.textContent=isSlide
+  ?('⚠ SẮP LỖI TRƯỢT KHUỶU KHỎI ĐỆM ('+Math.round(risk*100)+'%) — GIỮ L (GIỮ KHUỶU) HOẶC GIẢM A!')
+  :('⚠ SẮP LỖI NHẤC KHUỶU KHỎI ĐỆM ('+Math.round(risk*100)+'%) — THẢ E, GIỮ KHUỶU SÁT ĐỆM!')
+}else if(!strapped&&!practice&&phase==='fight'&&pos<=-.66&&grasp<.35&&!keys.s&&!keys.z&&!keys.x){
+ bioWarn.hidden=false;bioWarn.className='amber'
+ bioWarn.textContent='⚠ SẮP LỖI CỐ TÌNH TUỘT TAY VÙNG THUA (BÁM '+Math.round(grasp*100)+'%) — GIỮ S / Z / X NGAY!'
 }else{
  bioWarn.hidden=true
+}
+const showCounter=phase==='fight'&&!rewind&&!demo&&lesson<0&&bioWarn.hidden&&foulCard.hidden&&counterState.dir!==0
+if(showCounter){
+ const pct=Math.round(counterState.bonus*100)
+ const cls=counterState.dir>0?'adv':'dis'
+ let ctxt=''
+ if(counterState.dir>0){
+  ctxt='⚡ KHẮC CHẾ (+'+pct+'%) · '+myT.short+' > '+cpuT.short
+ }else{
+  const h=counterState.hintId?techInfo(counterState.hintId):null
+  ctxt='⚠ BỊ KHẮC (−'+pct+'%) · '+cpuT.short+' > '+myT.short+(h?' · ĐỔI: '+h.combo:'')
+ }
+ if(counterHud.hidden)counterHud.hidden=false
+ if(lastCounterCls!==cls){counterHud.className=cls;lastCounterCls=cls}
+ if(lastCounterText!==ctxt){counterHud.textContent=ctxt;lastCounterText=ctxt}
+}else if(!counterHud.hidden){
+ counterHud.hidden=true
 }
 }
 let last=0,time=0,credit=0
@@ -3249,7 +3789,7 @@ function displayRig(camera,width,height){
   for(let b of gripButtons)b.classList.toggle('chosen',+b.dataset.grip===style)
   gripNote.textContent=gripNotes[style]
  }
- phaseTitle.textContent=phase==='slip'?'DỪNG HIỆP':phase==='idle'?'THIẾT LẬP':phase==='ready'?'CHỜ HIỆU LỆNH':phase==='done'?'KẾT QUẢ':active?'XUẤT PHÁT':Math.abs(pos)>.55?'DỨT ĐIỂM':'GIẰNG CO'
+ phaseTitle.textContent=phase==='stop'?'PHẠM LỖI · DỪNG HIỆP':phase==='slip'?'TUỘT TAY · QUẤN ĐAI':phase==='idle'?'THIẾT LẬP':phase==='ready'?'CHỜ HIỆU LỆNH':phase==='done'?'KẾT QUẢ':active?'XUẤT PHÁT':Math.abs(pos)>.55?'DỨT ĐIỂM':'GIẰNG CO'
  const angle=Math.round(actualElbow)
  elbowVal.textContent=angle+'°'
  dialPin.setAttribute('transform','rotate('+(angle-90)+' 75 74)')
@@ -3348,7 +3888,7 @@ function syncView(){
   for(let i=0;i<uv.count;i++)uv.setX(i,1-uv.getX(i))
   uv.needsUpdate=true;o.userData.flipped=leftArm
  })
- cpuName.textContent=(practice||demo?'MẪU':profiles[profile][0].toUpperCase())+' · CPU'
+ cpuName.textContent=(practice||demo?'MẪU':'M'+String(profile+1).padStart(2,'0')+' · '+profiles[profile][0].toUpperCase())+' · CPU'
  yourName.textContent=leftArm?'BẠN · TRÁI':'BẠN · PHẢI'
  const assist=simple&&lesson<0
  document.querySelectorAll('.moves span').forEach((el,i)=>{
@@ -3364,14 +3904,98 @@ $('inspectGrip').onclick=()=>{mode=mode===3?1:3;orbit=-1.396;elev=.098;zoom=.438
 const specs=['Cân bằng','Cẳng tay ngắn','Cẳng tay dài','Bàn tay to','Ngón tay dài']
 const notes=['Linh hoạt giữa các thế, không cộng hoặc trừ lực.','Hook +9%, Press +8%, Toproll −9%.','Toproll +7%, kéo lùi thêm tối đa 4,5%. Press −10%, Hook −4%.','Siết đủ lực cộng tối đa 11%. Toproll −5%. Kéo lùi tốn thêm tới 12% thể lực.','Chặt cạnh +7,5%, siết thêm tới 5,5% lực và giảm tới 10% hao sức. Press −8%.']
 const combos=['Q hoặc W','W + F + K','Q + R + A','W + S + F','Q + U + X']
+function forearmLabel(v){return v<=-.025?'Ngắn':v<-.008?'Gọn':v<=.008?'Vừa':v<.026?'Cao':'Dài'}
+function renderBioBars(s,cls=''){
+ const fPct=Math.round(clamp((s.forearmLen+.045)/.090,.10,1)*100)
+ const wPct=Math.round(clamp((s.wristStr-.65)/.65,.12,1)*100)
+ const nPct=Math.round(clamp((s.fingerLen-.72)/.52,.12,1)*100)
+ const gPct=Math.round(clamp((s.gripStr-.65)/.65,.12,1)*100)
+ const fCol=s.forearmLen<=-.015?'#ff9d5c':s.forearmLen>=.018?'#5cf0b8':'#7cc4ff'
+ const wCol=s.wristStr>=1.20?'#ff6b57':'#ffbf52'
+ const nCol='#60d8ff',gCol='#8ef298'
+ return '<div class="stBars'+(cls?' '+cls:'')+'">'
+  +'<div class="stBar"><span>Cẳng tay</span><i><u style="width:'+fPct+'%;background:'+fCol+'"></u></i><b>'+forearmLabel(s.forearmLen)+'</b></div>'
+  +'<div class="stBar"><span>Cổ tay</span><i><u style="width:'+wPct+'%;background:'+wCol+'"></u></i><b>'+Math.round(s.wristStr*100)+'</b></div>'
+  +'<div class="stBar"><span>Ngón tay</span><i><u style="width:'+nPct+'%;background:'+nCol+'"></u></i><b>'+Math.round(s.fingerLen*100)+'</b></div>'
+  +'<div class="stBar"><span>Sức nắm</span><i><u style="width:'+gPct+'%;background:'+gCol+'"></u></i><b>'+Math.round(s.gripStr*100)+'</b></div>'
+  +'</div>'
+}
 function describe(){
- const a=armShape.selectedIndex,b=cpuPick.selectedIndex,k=morphType[b]
+ const a=armShape.selectedIndex,b=cpuPick.selectedIndex,st=STAGES[b]
  const myRec=(records.bestStreak||records.bestPin)?' <span style="color:var(--g)">· '+(records.bestPin?'PIN nhanh nhất '+records.bestPin.toFixed(1)+'s':'')+(records.bestPin&&records.bestStreak?' · ':'')+(records.bestStreak?'Chuỗi kỷ lục '+records.bestStreak:'')+'</span>':''
  const opRec=records.beaten?.[b]
  const opTag=opRec?' <span style="color:var(--g)">· ✓ ĐÃ HẠ ('+opRec.wins+'×)'+(opRec.bestPin?' · PIN '+opRec.bestPin.toFixed(1)+'s':'')+'</span>':''
- mine.innerHTML='<b>'+combos[a]+'</b> '+notes[a]+myRec
- theirs.innerHTML='<b>'+profiles[b][0]+'</b> '+(b<4?['Đổi đòn theo tình huống.','Đánh Toproll nhanh ngay khi xuất phát.','Bám Hook và ít hao thể lực.','Chuyển sang ép vai khi có lợi thế.'][b]:notes[k])+opTag
+ mine.innerHTML='<b>'+combos[a]+'</b> '+notes[a]+myRec+renderBioBars(PLAYER_STATS[a],'prefBars')
+ theirs.innerHTML='<b>Màn '+String(b+1).padStart(2,'0')+' · '+profiles[b][0]+' ('+st.title+')</b> — '+st.desc+opTag+renderBioBars(st.stats,'prefBars')
 }
+function selectStage(idx){
+ profile=clamp(idx|0,0,STAGES.length-1)
+ const st=STAGES[profile]
+ level=st.diff
+ cpuPick.selectedIndex=profile
+ practice=false;if(demo)stopDemo?.();if(lesson>=0){lesson=-1;coachBar.hidden=true}
+ applyOpponentLook(profile);syncView();init(true)
+ if(stageModal.open)stageModal.close()
+}
+function renderStages(){
+ let doneCount=0
+ for(let i=0;i<STAGES.length;i++)if(records.beaten?.[i]?.wins)doneCount++
+ stageProgress.textContent='ĐÃ HẠ '+doneCount+'/'+STAGES.length+' MÀN'
+ stageList.innerHTML=''
+ for(let t=0;t<TIER_NAMES.length;t++){
+  const head=document.createElement('div');head.className='stTier';head.textContent=TIER_NAMES[t];stageList.appendChild(head)
+  const grid=document.createElement('div');grid.className='stGrid'
+  STAGES.forEach((st,idx)=>{
+   if(st.tier!==t)return
+   const rec=records.beaten?.[idx],card=document.createElement('button')
+   card.type='button'
+   card.className='stCard'+(idx===profile?' active':'')+(rec?.wins?' beaten':'')+(st.boss?' boss':'')
+   const hex='#'+st.look.shirt.toString(16).padStart(6,'0')
+   const stars='★'.repeat(st.stars)+'☆'.repeat(5-st.stars)
+   const doneTxt=rec?.wins?('✓ ĐÃ HẠ'+(rec.bestPin?' · '+rec.bestPin.toFixed(1)+'s':'')):(idx===profile?'ĐANG CHỌN':'THÁCH ĐẤU ›')
+   card.innerHTML='<div class="stTop"><span>MÀN '+String(idx+1).padStart(2,'0')+(st.boss?' · BOSS':'')+'</span><span>'+specs[morphType[idx]]+'</span></div>'
+    +'<div class="stName"><i class="stSwatch" style="background:'+hex+'"></i>'+profiles[idx][0]+' · '+st.title+'</div>'
+    +'<div class="stRole">'+profiles[idx][1]+'</div>'
+    +'<div class="stDesc">'+st.desc+'</div>'
+    +renderBioBars(st.stats)
+    +'<div class="stMeta"><span class="stStars">'+stars+'</span><span class="'+(rec?.wins?'stDone':'')+'">'+doneTxt+'</span></div>'
+   card.onclick=()=>selectStage(idx)
+   grid.appendChild(card)
+  })
+  stageList.appendChild(grid)
+ }
+}
+stageBtn.onclick=()=>{clearKeys();renderStages();stageModal.showModal();stepAudio()}
+stageClose.onclick=()=>stageModal.close()
+let techFilter='ALL'
+const TECH_TABS=[['ALL','TẤT CẢ (12)'],['TOPROLL','TOPROLL (4)'],['HOOK','HOOK (4)'],['PRESS','PRESS (3)'],['DEFENSE','PHÒNG THỦ (1)']]
+function renderTechModal(fam=techFilter){
+ techFilter=fam
+ techTabs.innerHTML=''
+ for(let i=0;i<TECH_TABS.length;i++){
+  const [key,label]=TECH_TABS[i],b=document.createElement('button')
+  b.type='button';b.textContent=label;b.className=key===techFilter?'on':''
+  b.onclick=()=>renderTechModal(key)
+  techTabs.appendChild(b)
+ }
+ const list=techFilter==='ALL'?TECHNIQUES:TECHNIQUES.filter(t=>t.fam===techFilter)
+ techGrid.innerHTML=list.map(t=>{
+  const keysHtml=t.combo.split(' + ').map(k=>'<kbd>'+k+'</kbd>').join(' + ')
+  const winsHtml=t.wins.map(id=>'<span class="win">✓ '+techInfo(id).short+'</span>').join('')
+  const losesHtml=t.loses.map(id=>'<span class="lose">✕ '+techInfo(id).short+'</span>').join('')
+  return '<article class="techCard">'
+   +'<div class="techHead"><div><div class="techName">'+t.short+'</div><div class="techVi">'+t.vi+'</div></div><span class="techFam '+t.fam+'">'+t.fam+'</span></div>'
+   +'<div class="techRow"><span>Tổ hợp:</span> '+keysHtml+'<span class="techGrip">Thế: '+t.grip+'</span></div>'
+   +'<div class="techChips">'+winsHtml+losesHtml+'</div>'
+   +'<div class="techBio">Cơ sinh học: '+t.bio+'</div>'
+   +'<div class="techTip">'+t.tip+'</div>'
+   +'</article>'
+ }).join('')
+}
+function openTechModal(){clearKeys();renderTechModal(techFilter);techModal.showModal();stepAudio()}
+techBtn.onclick=openTechModal
+techClose.onclick=()=>techModal.close()
+nextStage.onclick=()=>{if(profile<STAGES.length-1)selectStage(profile+1)}
 armShape.onchange=cpuPick.onchange=describe
 fit.onclick=()=>settings.click();cross.onclick=()=>prefs.close()
 expand.onclick=()=>{let yes=document.body.classList.toggle('extra');expand.textContent=yes?'− THU GỌN':'＋ PHÍM PHỤ';expand.setAttribute('aria-expanded',String(yes))}
@@ -3382,10 +4006,14 @@ function update523(){
  if(id!==old523){
   old523=id
   myBuild.textContent=specs[a]+'  /  '+combos[a]
-  enemyBuild.textContent=profile<4&&!practice&&!demo?profiles[profile][1]:specs[b]
+  enemyBuild.textContent=!practice&&!demo?profiles[profile][1]:specs[b]
+  if(typeof enemyStats!=='undefined'&&enemyStats){
+   const es=bioStats(1)
+   enemyStats.textContent=!practice&&!demo?('Cẳng '+forearmLabel(es.forearmLen)+' · Cổ '+Math.round(es.wristStr*100)+' · Ngón '+Math.round(es.fingerLen*100)+' · Nắm '+Math.round(es.gripStr*100)):''
+  }
   clock523.textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')
   document.body.classList.toggle('live523',phase!=='idle'||demo)
-  fit.disabled=demo||lesson>=0
+  fit.disabled=stageBtn.disabled=demo||lesson>=0
   document.body.classList.toggle('tired',energy<=20);document.body.classList.toggle('weak',op<=20)
  }
  const pct=Math.round(clamp(1-cool/3)*100)
