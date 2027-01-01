@@ -526,12 +526,13 @@ color=0xff000000|(Math.min(255,blue)<<16)|(Math.min(255,green)<<8)|Math.min(255,
 }
 if(writeZ)Z[p]=depth;buf[p]=color
 }}}
+const _swCol=new T.Color()
 function render(scene,camera){
 scene.updateMatrixWorld();camera.updateMatrixWorld()
 view.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);fr.setFromProjectionMatrix(view)
 if(!L){Z.fill(0);buf.fill(0xff261b14)}
 const drawMesh=o=>{
-fade=o.geometry.attributes.contactFade?.array;photo=o.userData.photo?o.material.map.image.data:null;skinNoise=!!o.userData.dermis;let g=o.geometry,mat=o.material,idx=g.index.array,pos=g.attributes.position.array,uv=g.attributes.uv?.array
+fade=o.geometry.attributes.contactFade?.array;photo=o.userData.photo&&o.material.map?.image?.data?o.material.map.image.data:null;skinNoise=!!o.userData.dermis;let g=o.geometry,mat=o.material,idx=g.index.array,pos=g.attributes.position.array,uv=g.attributes.uv?.array
 alphaMat=mat.transparent?mat.opacity:1;writeZ=mat.depthWrite!==false;doubleSided=mat.side===T.DoubleSide
 if(pos.length>P.length){P=new Float32Array(pos.length*2);rgb=new Float32Array(P.length)}
 M.multiplyMatrices(view,o.matrixWorld);N.getNormalMatrix(o.matrixWorld)
@@ -541,7 +542,7 @@ let x=pos[i],y=pos[i+1],z=pos[i+2],d=1/(e[3]*x+e[7]*y+e[11]*z+e[15])
 P[i]=L+X+X*d*(e[0]*x+e[4]*y+e[8]*z+e[12]);P[i+1]=Y-Y*d*(e[1]*x+e[5]*y+e[9]*z+e[13]);P[i+2]=d
 }
 if(mat.map&&!photo)tex=mat.pixels??=new Uint32Array(mat.map.image.getContext('2d').getImageData(0,0,1024,256).data.buffer)
-let col=mat.userData?.dynamicColor?mat.color.clone().convertLinearToSRGB().multiplyScalar(255):(mat.rgb??=mat.color.clone().convertLinearToSRGB().multiplyScalar(255)),fog=Math.min(.85,1-Math.exp(-.012*e[15]*e[15])),f=1-fog
+let col=mat.userData?.dynamicColor?_swCol.copy(mat.color).convertLinearToSRGB().multiplyScalar(255):(mat.rgb??=mat.color.clone().convertLinearToSRGB().multiplyScalar(255)),fog=Math.min(.85,1-Math.exp(-.012*e[15]*e[15])),f=1-fog
 const normal=g.attributes.normal.array,shade=g.attributes.color?.array
 for(let i=0;i<pos.length;i+=3){
 norm.fromArray(normal,i).applyMatrix3(N).normalize()
@@ -561,6 +562,7 @@ if(!o.isMesh||!fr.intersectsObject(o)||!o.geometry.index)return
 if(o.material.transparent&&o.material.opacity<.99){trans.push(o);return}
 drawMesh(o)
 })
+if(trans.length>1)trans.sort((a,b)=>(a.renderOrder||0)-(b.renderOrder||0))
 for(const o of trans)drawMesh(o)
 if(mode===3||mode===2){
  const off=[W*4+2,-4*W-2,4-2*W,-4+2*W,9*W-5,-9*W+5,9+5*W,-9-5*W]
@@ -1241,10 +1243,50 @@ for(let s of [-1,1]){bgBall(t,c,s*.23,.38,0,.092,.23,.1);bgBall(t,black,s*.1,-.2
 }
 mergeStatic(wall,-4.1)
 }
+// Round 1 Visuals: Procedural pro WAF tabletop + vinyl cushion grain maps (WebGL2; software-safe fallback)
+let tableMaps=null
+function getTableMaps(){
+ if(tableMaps||cheap)return tableMaps
+ const c1=document.createElement('canvas');c1.width=512;c1.height=384
+ const g1=c1.getContext('2d')
+ g1.fillStyle='#2b3341';g1.fillRect(0,0,512,384)
+ // Subtle woven matte vinyl micro-grain
+ for(let y=0;y<384;y+=2)for(let x=0;x<512;x+=4){
+  const n=((Math.imul(x*374761393+y*668265263,1274126177)>>>13)&31)-16
+  g1.fillStyle=`rgba(${48+n},${57+n},${72+n},0.28)`;g1.fillRect(x,y,4,2)
+ }
+ // Crisp perimeter stitch frame & subtle center battle zone markers
+ g1.strokeStyle='rgba(255,255,255,0.14)';g1.lineWidth=3;g1.strokeRect(14,14,484,356)
+ g1.setLineDash([7,6]);g1.strokeStyle='rgba(255,255,255,0.10)';g1.lineWidth=1.5;g1.strokeRect(22,22,468,340);g1.setLineDash([])
+ // Localized magnesium chalk dust scuffs around center & elbow lanes
+ const chalkZones=[[256,192,105,.10],[224,96,68,.09],[288,288,68,.09],[112,192,55,.06],[400,192,55,.06]]
+ for(const [cx,cy,rad,al] of chalkZones){
+  const gr=g1.createRadialGradient(cx,cy,4,cx,cy,rad)
+  gr.addColorStop(0,`rgba(242,247,255,${al})`);gr.addColorStop(1,'rgba(242,247,255,0)')
+  g1.fillStyle=gr;g1.beginPath();g1.arc(cx,cy,rad,0,Math.PI*2);g1.fill()
+ }
+ const tableTex=new T.CanvasTexture(c1);tableTex.colorSpace=T.SRGBColorSpace
+ // Seamless pebble-grain vinyl leather bump map for elbow & pin cushions
+ const c2=document.createElement('canvas');c2.width=c2.height=128
+ const g2=c2.getContext('2d'),im=g2.createImageData(128,128),dt=im.data
+ for(let y=0;y<128;y++)for(let x=0;x<128;x++){
+  let h=Math.imul(((x>>1)&63)*374761393+((y>>1)&63)*668265263,1274126177);h=(h^(h>>>13))&255
+  const v=Math.max(48,Math.min(232,128+((h-128)*.48)))|0
+  const k=(y*128+x)*4;dt[k]=dt[k+1]=dt[k+2]=v;dt[k+3]=255
+ }
+ g2.putImageData(im,0,0)
+ const padBump=new T.CanvasTexture(c2);padBump.wrapS=padBump.wrapT=T.RepeatWrapping;padBump.repeat.set(2,2)
+ const aniso=renderer.capabilities?.getMaxAnisotropy?Math.min(4,renderer.capabilities.getMaxAnisotropy()):1
+ tableTex.anisotropy=padBump.anisotropy=aniso
+ return tableMaps={tableTex,padBump}
+}
+const tMaps=getTableMaps()
 const tableGroup=group(scene)
 box(tableGroup,black,0,-.057,0,1.14,.11,.84)
-const tableTop=box(scene,0x313948,0,.001,0,1.13,.012,.83);tableTop.receiveShadow=true
-box(tableGroup,white,0,.009,0,1.12,.003,.008)
+const topMat=tMaps?new T.MeshStandardMaterial({map:tMaps.tableTex,roughness:.76,metalness:.06}):new T.MeshStandardMaterial({color:0x313948,roughness:.76,metalness:.06})
+const tableTop=box(scene,topMat,0,.001,0,1.13,.012,.83);tableTop.receiveShadow=true;tableTop.userData.noFlip=true
+const stripMat=new T.MeshStandardMaterial({color:0xe8eef6,roughness:.42,metalness:.10});stripMat.userData.dynamicColor=true
+const torqueStrip=box(scene,stripMat,0,.009,0,1.12,.0035,.011)
 let badge=logo(scene,'GRIP',-.573,-.05,0,.37,.09);badge.rotation.y=-Math.PI/2
 const pinPads={}
 for(let s of [-1,1]){
@@ -1252,14 +1294,52 @@ let c=s>0?blue:red
 box(tableGroup,c,0,-.104,s*.211,1.15,.016,.42)
 for(let x of [-.45,.45])box(tableGroup,black,x,-.56,s*.34,.08,.97,.08)
 box(tableGroup,black,.069*s,.04,.211*s,.253,.074,.256)
-const ePad=box(scene,c,.069*s,.082,.211*s,.251,.023,.254);ePad.receiveShadow=true
+const ePadMat=new T.MeshStandardMaterial({color:c,roughness:.60,metalness:.04,...(tMaps?{bumpMap:tMaps.padBump,bumpScale:.0032}:{})})
+const ePad=box(scene,ePadMat,.069*s,.082,.211*s,.251,.023,.254);ePad.receiveShadow=true
 let pad=group(tableGroup,.334*s,.075,0);pad.rotation.y=-.27;box(pad,black,0,0,0,.115,.14,.384)
-const pinMat=new T.MeshStandardMaterial({color:c,roughness:.58,metalness:.04});pinMat.userData.dynamicColor=true
+const pinMat=new T.MeshStandardMaterial({color:c,roughness:.56,metalness:.04,...(tMaps?{bumpMap:tMaps.padBump,bumpScale:.0030}:{})});pinMat.userData.dynamicColor=true
 const pinTop=box(scene,pinMat,.334*s,.142,0,.118,.042,.386);pinTop.rotation.y=-.27;pinTop.receiveShadow=true
 pinPads[s]={mesh:pinTop,mat:pinMat,baseCol:c,baseY:.142}
 cyl(tableGroup,metal,-s*.512,.155,0,.033,.305);cyl(tableGroup,black,-s*.512,.172,0,.035,.244);cyl(tableGroup,metal,-s*.512,.31,0,.036,.018)
 }
 mergeStatic(tableGroup,0)
+// Reusable zero-allocation magnesium chalk dust pool (0 draw calls when idle; per-particle alpha fade; WebGL2 + software(T) compatible)
+const chalkPool=Array.from({length:10},()=>{
+ const mat=new T.MeshBasicMaterial({color:0xf2f6ff,transparent:true,opacity:0,depthWrite:false})
+ const m=new T.Mesh(bgGeo,mat);m.visible=false;m.renderOrder=6;scene.add(m)
+ return {m,mat,vx:0,vy:0,vz:0,life:0,max:1,base:.014}
+})
+let chalkCursor=0
+function clearChalk(){for(const p of chalkPool){p.life=0;p.m.visible=false;p.mat.opacity=0}}
+function spawnChalk(x,y,z,power=1,count=6){
+ if(cheap&&quality===0)return
+ const n=Math.min(count,chalkPool.length)
+ const initParticle=(p,slot)=>{
+  const ang=(slot/Math.max(1,n))*Math.PI*2+Math.random()*.7
+  const spd=(.18+.34*Math.random())*power
+  p.m.position.set(x+(Math.random()-.5)*.04,y+(Math.random()-.5)*.03,z+(Math.random()-.5)*.04)
+  p.vx=Math.cos(ang)*spd;p.vy=(.16+.28*Math.random())*power;p.vz=Math.sin(ang)*spd
+  p.max=.42+.28*Math.random();p.life=p.max;p.base=(.011+.010*Math.random())*(.85+.35*power)
+  p.m.scale.setScalar(p.base);p.mat.opacity=.36;p.m.visible=true
+ }
+ let used=0
+ for(const p of chalkPool){if(used>=n)break;if(p.life<=0){initParticle(p,used++)}}
+ while(used<n){initParticle(chalkPool[chalkCursor],used++);chalkCursor=(chalkCursor+1)%chalkPool.length}
+}
+function stepChalk(dt){
+ if(!dt)return
+ const dragK=Math.exp(-2.6*dt)
+ for(const p of chalkPool){
+  if(p.life<=0)continue
+  p.life-=dt
+  if(p.life<=0){p.m.visible=false;p.mat.opacity=0;continue}
+  const u=1-p.life/p.max
+  p.vy-=.32*dt;p.vx*=dragK;p.vz*=dragK
+  p.m.position.x+=p.vx*dt;p.m.position.y+=p.vy*dt;p.m.position.z+=p.vz*dt
+  p.m.scale.setScalar(p.base*(1+2.6*u)*(1-u*.78))
+  p.mat.opacity=.36*(1-u)*(1-u)
+ }
+}
 function link(o,a,b,w,d=w){let dir=b.clone().sub(a),len=dir.length();o.position.lerpVectors(a,b,.5);o.scale.set(w,len,d);if(len>1e-6)o.quaternion.setFromUnitVectors(Y,dir.divideScalar(len))}
 const mix=(a,b,k)=>a.clone().lerp(b,k)
 function limb(p,c,profile){
@@ -1546,25 +1626,28 @@ let legs=[-1,1].map(i=>{
  knee.position.copy(bend);thigh(h,bend,.125,.141);calf(bend,ankle,.081,.088)
  }
 })
-cyl(body,skin,0,.192,-.034,.106,.203)
+const faceMat=new T.MeshStandardMaterial({color:skin,roughness:.72,metalness:0});faceMat.userData.dynamicColor=true
+const faceFlushCol=new T.Color(s>0?0xd86b58:0xb85242)
+cyl(body,faceMat,0,.192,-.034,.106,.203)
 cyl(body,black,0,.155,-.022,.138,.027,.120)
 // Sculpted trapezius ridges bridging neck cleanly down into jersey collar (tense under load/struggle)
-const traps=[-1,1].map(i=>{const tr=ball(body,skin,i*.068,.176,-.022,.064,.040,.056);tr.rotation.z=-i*.52;return tr})
+const traps=[-1,1].map(i=>{const tr=ball(body,faceMat,i*.068,.176,-.022,.064,.040,.056);tr.rotation.z=-i*.52;return tr})
 let emblem=logo(body,'///',-.118,.035,-.205,.112,.060);emblem.rotation.y=Math.PI
-let skull=mesh(head,new T.LatheGeometry([[.01,-.162],[.071,-.15],[.114,-.106],[.128,-.052],[.135,.017],[.139,.089],[.124,.14],[.091,.18],[.052,.198],[0,.204]].map(([x,y])=>new T.Vector2(x,y)),24),skin,0,0,0,1,1,1.109)
-ball(head,skin,0,-.076,-.062,.103,.084,.095)
+let skull=mesh(head,new T.LatheGeometry([[.01,-.162],[.071,-.15],[.114,-.106],[.128,-.052],[.135,.017],[.139,.089],[.124,.14],[.091,.18],[.052,.198],[0,.204]].map(([x,y])=>new T.Vector2(x,y)),24),faceMat,0,0,0,1,1,1.109)
+ball(head,faceMat,0,-.076,-.062,.103,.084,.095)
 if(s<0)ball(head,hair,0,-.113,-.065,.108,.07,.099)
-dot(head,skin,0,.003,-.14,.021,.046,.022).rotation.x=-.32
-dot(head,skin,0,-.032,-.156,.026,.018,.021)
-let jaw=dot(head,0x522c26,0,-.085,-.157,.05,.006,.007)
+dot(head,faceMat,0,.003,-.14,.021,.046,.022).rotation.x=-.32
+dot(head,faceMat,0,-.032,-.156,.026,.018,.021)
+let jaw=dot(head,0x522c26,0,-.085,-.157,.05,.006,.005)
+let teeth=dot(head,0xf0ece0,0,-.084,-.1615,.034,.0032,.0025);teeth.visible=false
 if(s>0){
  ball(head,hair,0,.137,.019,.143,.092,.148)
  for(let i=-3;i<=3;i++)ball(head,hair,i*.033,.171,-.056,.047,.064-Math.abs(i)*.007,.098).rotation.x=.48
 }else ball(head,hair,0,-.067,-.148,.069,.015,.022)
 let eyes=[]
 for(let i of [-1,1]){
-dot(head,skin,.132*i,0,.006,.024,.047,.031)
-dot(head,skin,.06*i,-.022,-.084,.059,.046,.037)
+dot(head,faceMat,.132*i,0,.006,.024,.047,.031)
+dot(head,faceMat,.06*i,-.022,-.084,.059,.046,.037)
 let eye=dot(head,0xe3cabe,i*.054,.021,-.133,.024,.009,.007)
 let iris=dot(head,hair,i*.051,.021,-.139,.008,.009,.005)
 let brow=dot(head,hair,i*.056,.04,-.132,.042,.009,.012)
@@ -1763,7 +1846,11 @@ pelvis.rotation.y=-.17*motion.hip;pelvis.position.copy(hip);legs.forEach(f=>f(hi
 head.rotation.set(-.13+.16*v-.17*smooth+.11*kin.snap+.08*kin.pitch,.134+.36*lean-.16*kin.rx,-.15*lean-.10*kin.snap)
 head.rotation.y+=.21*motion.chest-.12*lean
 head.rotation.x-=.094*motion.drive+.04*struggle
+const faceStrain=clamp(.38*motion.load+.32*struggle+.28*tired+.22*(m.sweat||0),0,1)
+faceMat.color.setHex(skin).lerp(faceFlushCol,faceStrain*.46)
 jaw.scale.y=.005+.006*effort+.004*tired+.005*kin.snap+.003*struggle
+teeth.visible=effort+.45*struggle+.4*kin.snap>.62
+teeth.scale.y=.0026+.0018*clamp(effort+struggle-.5)
 for(let {eye,iris,brow,i} of eyes){
 brow.rotation.z=i*(.15+.19*effort+.10*struggle+.08*kin.snap);brow.position.y=.044-.009*effort-.003*struggle
 eye.scale.y=.0095-.0034*effort-.0012*struggle;iris.scale.y=eye.scale.y
@@ -1798,7 +1885,7 @@ let poseRef,velocities=[0,0,0],camInit=false,camModePrev=-1
 const _camTgt=V(),_camDir=V(),_c1Des=V(),_c1Look=V(),_c2Des=V(),_c2Look=V()
 const _c1Pos=V(),_c1Aim=V(),_c2Pos=V(),_c2Aim=V()
 let camRecoil=0
-const _padFlashCol=new T.Color(0xfff0c2)
+const _padFlashCol=new T.Color(0xfff0c2),_stripBlue=new T.Color(0x47baff),_stripRed=new T.Color(0xff5a4a),_stripGold=new T.Color(0xffcf5c)
 function settle(id,x,target,k,dt){
  const v=velocities[id],a=x-target,b=v+k*a,r=Math.exp(-k*dt)
  velocities[id]=(v-k*b*dt)*r
@@ -1814,6 +1901,16 @@ if(effDt>0){
  pinVel+=(-190*pinBounce-13.5*pinVel)*sub
  pinBounce+=pinVel*sub
  if(Math.abs(pinBounce)<1e-4&&Math.abs(pinVel)<1e-3)pinBounce=pinVel=0
+ stepChalk(effDt)
+}
+// Diegetic table center strip reflects real-time momentum, surge, and isometric tension
+stripMat.color.setHex(0xe4ebf4)
+if(pos>.03)stripMat.color.lerp(_stripBlue,clamp(pos*1.15))
+else if(pos<-.03)stripMat.color.lerp(_stripRed,clamp(-pos*1.15))
+if(surgeFlash>.02||struggle>.35)stripMat.color.lerp(_stripGold,clamp(.72*surgeFlash+.28*struggle))
+if(stripMat.emissive){
+ stripMat.emissive.copy(stripMat.color)
+ stripMat.emissiveIntensity=phase==='fight'||demo||impact>.05?clamp(.15+.45*Math.abs(pos)+.65*surgeFlash+.30*struggle,0,1.1):.08
 }
 for(const s of [-1,1]){
  const pp=pinPads[s];if(!pp)continue
@@ -1979,6 +2076,7 @@ speed.onclick=changeSpeed
 function resetPose(){
 me=joint();rival=joint();ai={};readTime=readMove=readPower=0;drained=false;player=cpu=vel=pos=control=clock=think=cool=burst=risk=0;grasp=1;guard=false;energy=op=100;holdPose=false;drag=lift=twist=wristTilt=rollTwist=0;humerusSlopeY=.25
 hitStop=impact=impactDir=pinBounce=pinVel=surgeFlash=wristSnap=struggle=torqueShock=prevVel=camImpulse=0
+clearChalk()
 }
 function init(full){
 if(full)wins=loss=0
@@ -1996,14 +2094,14 @@ function snapshot(){return {me:{...me},rival:{...rival},pos,risk,grasp,player,cp
 function restore(o){({me,rival,pos,risk,grasp,player,cpu,phase,strapped,energy,op,clock,control,guard,vel,burst}=o)}
 function record(){history2.push(snapshot());if(history2.length>360)history2.shift()}
 function playBack(){
-if(rewind){restore(saved);rewind=false;document.body.classList.remove('replaying');replayCue.hidden=true;paused=false;pauseUI();msg(finishText);summaryBox.hidden=false;replay.textContent='B · XEM LẠI';button(practice?'TẬP TIẾP':wins===2||loss===2?'ĐẤU LẠI':'HIỆP TIẾP ›');lab.disabled=false;return}
+if(rewind){restore(saved);clearChalk();rewind=false;document.body.classList.remove('replaying');replayCue.hidden=true;paused=false;pauseUI();msg(finishText);summaryBox.hidden=false;replay.textContent='B · XEM LẠI';button(practice?'TẬP TIẾP':wins===2||loss===2?'ĐẤU LẠI':'HIỆP TIẾP ›');lab.disabled=false;return}
 if(phase!=='done'||history2.length<2)return
-saved=snapshot();restore(history2[0]);hitStop=impact=pinBounce=pinVel=surgeFlash=wristSnap=struggle=torqueShock=camImpulse=0;paused=false;pauseUI();playAt=0;rewind=true;document.body.classList.add('replaying');replayCue.hidden=false;replayBar.style.width='0%';summaryBox.hidden=true;replay.textContent='B · DỪNG XEM';button('XEM LẠI',true);lab.disabled=true;msg('XEM LẠI  ·  ½×')
+saved=snapshot();restore(history2[0]);clearChalk();hitStop=impact=pinBounce=pinVel=surgeFlash=wristSnap=struggle=torqueShock=camImpulse=0;paused=false;pauseUI();playAt=0;rewind=true;document.body.classList.add('replaying');replayCue.hidden=false;replayBar.style.width='0%';summaryBox.hidden=true;replay.textContent='B · DỪNG XEM';button('XEM LẠI',true);lab.disabled=true;msg('XEM LẠI  ·  ½×')
 }
 replay.onclick=playBack
 function finish(win,why){
 record();phase='done';clearKeys();if(!practice)win?wins++:loss++;score()
-if(why==='PIN'){hitStop=.068;impact=1;impactDir=win?1:-1;pinBounce=1;pinVel=-4.4;camImpulse=.95}
+if(why==='PIN'){hitStop=.068;impact=1;impactDir=win?1:-1;pinBounce=1;pinVel=-4.4;camImpulse=.95;spawnChalk(win?-.334:.334,.185,drag,1.25,10)}
 let end=wins===2||loss===2
 finishText=(practice?'HOÀN THÀNH':(win?'BẠN THẮNG':'BẠN THUA')+(end?' TRẬN':' HIỆP'))+' · '+why
 msg(finishText);button(practice?'TẬP TIẾP':end?'ĐẤU LẠI':'HIỆP TIẾP ›');effect(why==='PIN'?'pad':'go')
@@ -2018,7 +2116,7 @@ audio()
 if(lesson>=0)return coachSpace()
 if(phase==='done'){init(wins===2||loss===2);ready();return}
 if(phase==='idle')ready()
-else if(phase==='fight'&&cool<=0&&energy>=16&&!drained){burst=.48;cool=3;energy-=practice?0:14;surgeFlash=1;hitStop=.026;impact=Math.max(impact,.45);impactDir=1;camImpulse=Math.max(camImpulse,.52);vel+=.22;effect("thump")}
+else if(phase==='fight'&&cool<=0&&energy>=16&&!drained){burst=.48;cool=3;energy-=practice?0:14;surgeFlash=1;hitStop=.026;impact=Math.max(impact,.45);impactDir=1;camImpulse=Math.max(camImpulse,.52);vel+=.22;spawnChalk(-.353*Math.sin(pos*1.34),.537+heightBias()-.321*(1-Math.cos(pos*1.45))+lift,drag,.95,7);effect("thump")}
 }
 start.onclick=action
 function key(k,v){
@@ -2122,7 +2220,7 @@ if(phase==='slip'){
  return
 }
 if(phase==='stop'){if(timer<=0)ready();return}
-if(phase==='ready'&&timer<=0){phase='fight';effect("go");button('BÙNG LỰC')}
+if(phase==='ready'&&timer<=0){phase='fight';effect("go");spawnChalk(0,.54+heightBias(),0,.65,5);button('BÙNG LỰC')}
 if(phase!=='fight')return
 clock+=d;total+=d;think-=d;cool=Math.max(0,cool-d);burst-=d
 if(energy<1)drained=true;if(energy>25)drained=false
@@ -2152,7 +2250,7 @@ torqueShock=approach(torqueShock,clamp(accel*.15,-1,1),15,d)
 const isoLock=clamp(Math.min(me.tension,rival.tension)*1.15)*clamp(1-Math.abs(vel)*1.55)
 struggle=approach(struggle,isoLock,7,d)
 const crackNow=(me.cup<-.22&&me.cv<-1.1)||(rival.cup<-.22&&rival.cv<-1.1)
-if(crackNow&&wristSnap<.25){wristSnap=1;camImpulse=Math.max(camImpulse,.34);effect('crack')}
+if(crackNow&&wristSnap<.25){wristSnap=1;camImpulse=Math.max(camImpulse,.34);spawnChalk(-.353*Math.sin(pos*1.34),.48+heightBias()-.321*(1-Math.cos(pos*1.45))+lift,drag,.72,4);effect('crack')}
 // V6.0 WAF Bone Safety & Pad Boundary Detectors
 const padSlideOut=Math.max(Math.abs(me.padX),Math.abs(me.padZ))>1.04&&!me.anchor
 risk=clamp(risk+d*(player===3&&pos<-.22?.78:padSlideOut?.42:-1.55))
@@ -2682,7 +2780,7 @@ function syncView(){
  document.body.classList.toggle('simpleKeys',simple)
  canvas3d.style.transform=leftArm?'scaleX(-1)':'none'
  scene.traverse(o=>{
-  if(o.userData.photo||!o.material?.map||!!o.userData.flipped===leftArm)return
+  if(o.userData.photo||o.userData.noFlip||!o.material?.map||!!o.userData.flipped===leftArm)return
   const uv=o.geometry.attributes.uv
   for(let i=0;i<uv.count;i++)uv.setX(i,1-uv.getX(i))
   uv.needsUpdate=true;o.userData.flipped=leftArm
